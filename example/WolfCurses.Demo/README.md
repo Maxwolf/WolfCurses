@@ -63,9 +63,9 @@ All three read fps and ms/frame, which measure different things on purpose. ms/f
 
 **Progress bars & graphs** animates `ProgressBar`, `MarqueeBar`, `Sparkline`, `BarChart` and `LineGraph` together off the simulation tick. Every one of them is just a string returned from the form's render.
 
-**Gauge cluster** is a car's dashboard on a looping drive: shift lights, a tachometer that saws up to the red line at every gear change, a speedometer, a boost ring, and temperature and fuel gauges, every needle damped so it swings rather than jumps. TAB steps through the two ways each gauge can draw itself (braille text, then an anti-aliased picture on the probed renderer, then the same picture in half blocks), and the gauge objects are the same in all three.
+**Gauge cluster** is a car's dashboard on a looping drive: shift lights, a tachometer that saws up to the red line at every gear change, a speedometer, a boost ring, and temperature and fuel gauges, every needle damped so it swings rather than jumps. It opens drawn with whatever the terminal draws pictures with (sixel or kitty where it has them, half blocks otherwise), and TAB steps through the two ways each gauge can draw itself (that anti-aliased picture, the same picture in half blocks, then braille text). The gauge objects are the same in all three.
 
-**Gauge gallery** is the catalogue to the cluster's showpiece: every gauge type in the variations that make it a different instrument, a page per family, LEFT and RIGHT to turn the page and TAB for the same three views.
+**Gauge gallery** is the catalogue to the cluster's showpiece: every gauge type in the variations that make it a different instrument, a page per family, LEFT and RIGHT to turn the page and TAB for the same three views, opening on the same one.
 
 - **Dials:** a 270 degree car dial with amber and red zones and a bezel, a vintage cream-faced panel meter on a 100 degree sweep, a 240 degree dial whose needle warms through a ramp as it climbs, and a full-turn gauge that runs negative.
 - **Arcs:** a ring graded along its length (`Spread`), one that changes colour as a whole with the reading (`Level`), a square-ended donut, and a half-moon coloured by its zones.

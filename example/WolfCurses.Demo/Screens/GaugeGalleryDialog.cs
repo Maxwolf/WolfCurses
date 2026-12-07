@@ -12,12 +12,15 @@ namespace WolfCurses.Demo.Screens
 {
     /// <summary>
     ///     The catalogue of gauges, a page per family (see <see cref="GaugeGallery" />). LEFT and RIGHT turn the page,
-    ///     TAB steps through text, pixels on the probed renderer, and pixels in half blocks, the same three views as
-    ///     <see cref="GaugeClusterDialog" />.
+    ///     TAB steps through pixels on the probed renderer (where it opens), pixels in half blocks, and text, the
+    ///     same three views as <see cref="GaugeClusterDialog" />.
     /// </summary>
     [ParentWindow(typeof (DemoWindow))]
     public sealed class GaugeGalleryDialog : Form<DemoWindowInfo>
     {
+        /// <summary>The view index that draws braille text; the last of the three TAB steps through.</summary>
+        private const int TextView = 2;
+
         /// <summary>How long a frame lasts.</summary>
         private static readonly TimeSpan _frameLength = TimeSpan.FromMilliseconds(33);
 
@@ -31,6 +34,11 @@ namespace WolfCurses.Demo.Screens
         private GaugeGallery _gallery;
         private AnsiImageOptions _options;
         private int _page;
+        /// <summary>
+        ///     The view being drawn: 0 is pixels on the renderer the terminal answered the start-up probe with,
+        ///     1 is pixels forced to half blocks, and <see cref="TextView" /> is braille text. Starts on 0, so the
+        ///     gauges open in whatever the terminal draws images with, as every other picture in the demo does.
+        /// </summary>
         private int _view;
 
         /// <summary>Initializes a new instance of the <see cref="GaugeGalleryDialog" /> class.</summary>
@@ -46,9 +54,9 @@ namespace WolfCurses.Demo.Screens
             {
                 switch (_view)
                 {
-                    case 1:
+                    case 0:
                         return "pixels: " + ImageRenderers.Default.Name;
-                    case 2:
+                    case 1:
                         return "pixels: " + DemoImages.AnimationRenderer.Name;
                     default:
                         return "text";
@@ -63,7 +71,7 @@ namespace WolfCurses.Demo.Screens
 
             _gallery = new GaugeGallery(AnsiConsole.SafeWindowWidth());
             _options = DemoImages.FitOptions();
-            ParentWindow.PromptText = "LEFT/RIGHT: page, TAB: text / pixels / half blocks, ENTER or ESC to return";
+            ParentWindow.PromptText = "LEFT/RIGHT: page, TAB: pixels / half blocks / text, ENTER or ESC to return";
             Draw();
             RestartOnActivate(_frame);
         }
@@ -130,13 +138,13 @@ namespace WolfCurses.Demo.Screens
         private void Draw()
         {
             var started = Stopwatch.GetTimestamp();
-            if (_view == 0)
+            if (_view == TextView)
             {
                 _current = _gallery.DrawText(_page);
             }
             else
             {
-                var renderer = _view == 1 ? ImageRenderers.Default : DemoImages.AnimationRenderer;
+                var renderer = _view == 0 ? ImageRenderers.Default : DemoImages.AnimationRenderer;
                 _current = AnsiImage.FromPixels(_gallery.DrawPixels(_page)).ToAnsi(_options, renderer);
             }
 

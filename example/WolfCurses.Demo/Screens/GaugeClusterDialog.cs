@@ -18,15 +18,18 @@ namespace WolfCurses.Demo.Screens
     ///     (<see cref="ArcGauge" />), and temperature and fuel (<see cref="LinearGauge" />), all held by
     ///     <see cref="InstrumentCluster" />. Every needle is damped so it swings rather than jumps.
     ///     <para>
-    ///         TAB steps through the two ways every gauge can draw itself: <b>text</b> (braille and block glyphs, which
-    ///         works anywhere), <b>pixels</b> on whatever renderer the terminal answered the start-up probe with (sixel
-    ///         or kitty where available), and pixels forced to <b>half blocks</b>. The gauge objects are the same in all
-    ///         three, which is the point: one model, two renderers.
+    ///         TAB steps through the two ways every gauge can draw itself: <b>pixels</b> on whatever renderer the
+    ///         terminal answered the start-up probe with (sixel or kitty where available, and where the screen opens),
+    ///         pixels forced to <b>half blocks</b>, and <b>text</b> (braille and block glyphs, which works anywhere).
+    ///         The gauge objects are the same in all three, which is the point: one model, two renderers.
     ///     </para>
     /// </summary>
     [ParentWindow(typeof (DemoWindow))]
     public sealed class GaugeClusterDialog : Form<DemoWindowInfo>
     {
+        /// <summary>The view index that draws braille text; the last of the three TAB steps through.</summary>
+        private const int TextView = 2;
+
         /// <summary>How long a frame lasts. Thirty a second, like the sprite demos.</summary>
         private static readonly TimeSpan _frameLength = TimeSpan.FromMilliseconds(33);
 
@@ -38,6 +41,11 @@ namespace WolfCurses.Demo.Screens
         private InstrumentCluster _cluster;
         private string _current = string.Empty;
         private AnsiImageOptions _options;
+        /// <summary>
+        ///     The view being drawn: 0 is pixels on the renderer the terminal answered the start-up probe with,
+        ///     1 is pixels forced to half blocks, and <see cref="TextView" /> is braille text. Starts on 0, so the
+        ///     gauges open in whatever the terminal draws images with, as every other picture in the demo does.
+        /// </summary>
         private int _view;
 
         /// <summary>Initializes a new instance of the <see cref="GaugeClusterDialog" /> class.</summary>
@@ -54,9 +62,9 @@ namespace WolfCurses.Demo.Screens
             {
                 switch (_view)
                 {
-                    case 1:
+                    case 0:
                         return "pixels: " + ImageRenderers.Default.Name;
-                    case 2:
+                    case 1:
                         return "pixels: " + DemoImages.AnimationRenderer.Name;
                     default:
                         return "text";
@@ -71,7 +79,7 @@ namespace WolfCurses.Demo.Screens
 
             _cluster = new InstrumentCluster(AnsiConsole.SafeWindowWidth(), AnsiConsole.SafeWindowHeight());
             _options = DemoImages.FitOptions();
-            ParentWindow.PromptText = "TAB: text / pixels / half blocks, ENTER or ESC to return";
+            ParentWindow.PromptText = "TAB: pixels / half blocks / text, ENTER or ESC to return";
             Draw();
             RestartOnActivate(_frame);
         }
@@ -134,13 +142,13 @@ namespace WolfCurses.Demo.Screens
         private void Draw()
         {
             var started = Stopwatch.GetTimestamp();
-            if (_view == 0)
+            if (_view == TextView)
             {
                 _current = _cluster.DrawText();
             }
             else
             {
-                var renderer = _view == 1 ? ImageRenderers.Default : DemoImages.AnimationRenderer;
+                var renderer = _view == 0 ? ImageRenderers.Default : DemoImages.AnimationRenderer;
                 _current = AnsiImage.FromPixels(_cluster.DrawPixels()).ToAnsi(_options, renderer);
             }
 

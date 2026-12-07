@@ -120,6 +120,11 @@ namespace WolfCurses.Demo.Tests
             app.DismissSplash();
 
             app.ChooseMenuItem((int) DemoCommandsEnum.GaugeCluster);
+
+            // It opens as a picture; TAB twice reaches the text view.
+            Assert.Contains("pixels:", app.Screen, StringComparison.Ordinal);
+            app.Press(ConsoleKey.Tab);
+            app.Press(ConsoleKey.Tab);
             var first = app.Screen;
 
             // Text view: the dials are braille, so the frame has to carry braille cells and the instruments' captions.
@@ -141,8 +146,9 @@ namespace WolfCurses.Demo.Tests
             app.DismissSplash();
             app.ChooseMenuItem((int) DemoCommandsEnum.GaugeCluster);
 
-            app.Press(ConsoleKey.Tab);
-            Assert.Contains("pixels:", app.Screen, StringComparison.Ordinal);
+            // Opens on whatever renderer the terminal answered the probe with, the demo's current image renderer.
+            Assert.Contains("pixels: " + WolfCurses.Graphics.ImageRenderers.Default.Name, app.Screen,
+                StringComparison.Ordinal);
             Assert.DoesNotContain("km/h", app.Screen, StringComparison.Ordinal);
 
             app.Press(ConsoleKey.Tab);
@@ -150,6 +156,10 @@ namespace WolfCurses.Demo.Tests
 
             app.Press(ConsoleKey.Tab);
             Assert.Contains("km/h", app.Screen, StringComparison.Ordinal);
+
+            app.Press(ConsoleKey.Tab);
+            Assert.Contains("pixels: " + WolfCurses.Graphics.ImageRenderers.Default.Name, app.Screen,
+                StringComparison.Ordinal);
         }
 
         [Fact]
@@ -158,6 +168,11 @@ namespace WolfCurses.Demo.Tests
             using var app = new DrivenDemoApp();
             app.DismissSplash();
             app.ChooseMenuItem((int) DemoCommandsEnum.GaugeGallery);
+
+            // It opens as a picture; two TABs reach the text view, which then stays put while paging.
+            Assert.Contains("pixels:", app.Screen, StringComparison.Ordinal);
+            app.Press(ConsoleKey.Tab);
+            app.Press(ConsoleKey.Tab);
 
             // Each page names its family, and its text view carries the captions of the gauges on it.
             string[] titles = {"Dials", "Arcs", "Linear", "LED"};
