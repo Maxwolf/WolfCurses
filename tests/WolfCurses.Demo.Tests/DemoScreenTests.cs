@@ -114,6 +114,45 @@ namespace WolfCurses.Demo.Tests
         }
 
         [Fact]
+        public void TheGaugeClusterDrawsItsInstrumentsAndAnimates()
+        {
+            using var app = new DrivenDemoApp();
+            app.DismissSplash();
+
+            app.ChooseMenuItem((int) DemoCommandsEnum.GaugeCluster);
+            var first = app.Screen;
+
+            // Text view: the dials are braille, so the frame has to carry braille cells and the instruments' captions.
+            Assert.Contains("km/h", first, StringComparison.Ordinal);
+            Assert.Contains("SHIFT", first, StringComparison.Ordinal);
+            Assert.Contains("text", first, StringComparison.Ordinal);
+            Assert.Matches("[⠁-⣿]", first);
+
+            System.Threading.Thread.Sleep(120);
+            app.Tick(6);
+
+            Assert.NotEqual(first, app.Screen);
+        }
+
+        [Fact]
+        public void TabStepsTheGaugeClusterThroughItsRenderers()
+        {
+            using var app = new DrivenDemoApp();
+            app.DismissSplash();
+            app.ChooseMenuItem((int) DemoCommandsEnum.GaugeCluster);
+
+            app.Press(ConsoleKey.Tab);
+            Assert.Contains("pixels:", app.Screen, StringComparison.Ordinal);
+            Assert.DoesNotContain("km/h", app.Screen, StringComparison.Ordinal);
+
+            app.Press(ConsoleKey.Tab);
+            Assert.Contains("pixels: half blocks", app.Screen, StringComparison.Ordinal);
+
+            app.Press(ConsoleKey.Tab);
+            Assert.Contains("km/h", app.Screen, StringComparison.Ordinal);
+        }
+
+        [Fact]
         public void AnImageDemoDrawsSomethingRatherThanTheErrorCheckerboard()
         {
             using var app = new DrivenDemoApp();

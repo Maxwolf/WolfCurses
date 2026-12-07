@@ -155,8 +155,14 @@ namespace WolfCurses.Demo
         [Description("Mouse events (live: kinds, wheel, modifiers, drag).")] MouseEvents = 26,
 
         /// <summary>
+        ///     A car's instrument cluster on a looping drive - tachometer, speedometer, boost ring, temperature, fuel
+        ///     and shift lights - with TAB stepping between the gauges' text and pixel renderers.
+        /// </summary>
+        [Description("Gauge cluster (dials, arc, linear, LED; text + pixels).")] GaugeCluster = 27,
+
+        /// <summary>
         ///     Closes the console application.
         /// </summary>
-        [Description("End")] CloseSimulation = 27
+        [Description("End")] CloseSimulation = 28
     }
 }

@@ -63,6 +63,8 @@ All three read fps and ms/frame, which measure different things on purpose. ms/f
 
 **Progress bars & graphs** animates `ProgressBar`, `MarqueeBar`, `Sparkline`, `BarChart` and `LineGraph` together off the simulation tick. Every one of them is just a string returned from the form's render.
 
+**Gauge cluster** is a car's dashboard on a looping drive: shift lights, a tachometer that saws up to the red line at every gear change, a speedometer, a boost ring, and temperature and fuel gauges, every needle damped so it swings rather than jumps. TAB steps through the two ways each gauge can draw itself (braille text, then an anti-aliased picture on the probed renderer, then the same picture in half blocks), and the gauge objects are the same in all three.
+
 **Pride flags** is the proof that widget colour is general rather than a special case. LEFT and RIGHT walk seventeen flags, and each one is an ordinary `BarChart` with empty labels, no separator, values hidden and all values equal, which leaves nothing on a row but a full-width bar. Give it the flag's stepped ramp in `Spread` mode and you have stripes. Nothing flag-specific was added to the library.
 
 ![The six-stripe rainbow flag drawn as a bar chart inside a titled box, with its provenance printed underneath](../../docs/demo-pride-flags.png)

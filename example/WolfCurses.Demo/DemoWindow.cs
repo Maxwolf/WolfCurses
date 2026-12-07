@@ -65,6 +65,7 @@ namespace WolfCurses.Demo
             AddCommand(ShowRecordTable, DemoCommandsEnum.RecordTable);
             AddCommand(ShowTextEditor, DemoCommandsEnum.TextEditor);
             AddCommand(ShowMouseEvents, DemoCommandsEnum.MouseEvents);
+            AddCommand(ShowGaugeCluster, DemoCommandsEnum.GaugeCluster);
             AddCommand(CloseSimulation, DemoCommandsEnum.CloseSimulation);
 
             // Open on the WolfCurses wordmark in ASCII art with a rainbow sliding through it; ENTER reveals the menu.
@@ -186,6 +187,11 @@ namespace WolfCurses.Demo
         private void ShowMouseEvents()
         {
             SetForm(typeof (MouseEventDialog));
+        }
+
+        private void ShowGaugeCluster()
+        {
+            SetForm(typeof (GaugeClusterDialog));
         }
 
         /// <summary>

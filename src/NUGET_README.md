@@ -109,6 +109,8 @@ Scaled to fit with the CSS `object-fit` modes, transparency preserved, colour de
 
 Every widget takes colours and ramps, and colour is entirely opt-in: with styles left at their defaults a widget emits byte-for-byte what it did before colour existed, not even a reset.
 
+**[Gauges](https://github.com/Maxwolf/WolfCurses#gauges).** `DialGauge`, `ArcGauge`, `LinearGauge` and `LedGauge` are dashboard instruments with ticks, coloured zones, a needle or fill, and a digital readout. Each one draws itself two ways from the same settings: as braille and block-glyph text that works on any terminal, or as an anti-aliased picture that renders in sixel, kitty or half blocks.
+
 **[Dialogs, panels and pickers](https://github.com/Maxwolf/WolfCurses#dialogs-panels-and-pickers).** `MessageBox`, `SelectList`, `TextInputDialog` and `FileDialog` push themselves on top of the current screen, take over input, and call you back with the result before closing themselves. `Box` borders any text, measuring width past ANSI escapes.
 
 **[Input](https://github.com/Maxwolf/WolfCurses#input).** Mouse support is opt-in through `AnsiConsole.EnableMouse()` and Windows-only for now; presses, releases, wheel notches and (with a further opt-in) pointer motion, which is what click-and-drag is built from. `HeldAxis` recovers a held direction from the burst of presses a terminal actually delivers, since a terminal never reports a key being let go.

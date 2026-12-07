@@ -240,6 +240,28 @@ string chart = new BarChart { Width = 20 }.Render(new[]
 
 Every widget takes colors and ramps, and anything you leave alone emits no escapes at all, so a plain build stays byte-for-byte plain.
 
+### Gauges
+
+Instrument gauges, the kind a car dashboard or a machine's control panel has. Not the most practical widgets in the library, but the best looking. Each gauge is one model (a scale with major and minor ticks, coloured zones such as a red line, an indicator, a digital readout and a caption) that **draws itself two ways**:
+
+- **`Render(value)`** gives **text**: braille dots (four times the resolution of the character grid, so arcs are curves and a needle is a line at any angle) and eighth-block glyphs. A fixed rectangle that works on any terminal and lays out beside any other widget.
+- **`RenderPixels(value, width, height)`** gives an **anti-aliased picture** (`PixelBuffer`): a proper dial face with tapered needle and drop shadow, glowing LEDs, stencilled numbers and a seven-segment readout. `RenderImage` hands it to `AnsiImage`, so it draws in sixel or kitty where the terminal has them and half blocks where it does not.
+
+```csharp
+var tach = new DialGauge { Maximum = 8, MajorTicks = 8, Label = "RPM x1000", ValueFormat = "0.0" };
+tach.Zones.Add(new GaugeZone(6.5, 8, ConsoleColor.Red));
+
+string text  = tach.Render(rpm / 1000d);                  // braille, any terminal
+string image = tach.RenderImage(rpm / 1000d, 240, 240);   // anti-aliased, sixel/kitty/half blocks
+```
+
+- **`DialGauge`**: speedometer, tachometer, pressure dial. A needle sweeping any angle up to a full turn.
+- **`ArcGauge`**: a modern ring that fills around a readout, like an electric car's charge. 360 degrees makes a donut.
+- **`LinearGauge`**: thermometer, fuel or oil pressure, upright or lying down, as a filling column or a pointer.
+- **`LedGauge`**: a VU meter or shift-light strip of separate lights, with a peak marker. **`PeakHold`** tracks that peak (jump, hold, fall).
+
+A reading off the scale pegs the indicator but the readout still prints the true value; NaN parks the needle and shows `--`. Indicator colour comes from a `ColorRamp` if set, otherwise the zone the indicator is in, otherwise `IndicatorStyle`; `RampMode` picks whether that means the value (`Level`) or each part's own position (`Spread`, which is how a VU meter is green at the bottom and red at the top). The demo's **Gauge cluster** screen drives a whole dashboard off a simulated car, and TAB flips it between text, pixels and half blocks.
+
 ## Dialogs, panels and pickers
 
 Ready-made modals that push themselves on top of the current screen, take over input, and call you back before closing themselves.

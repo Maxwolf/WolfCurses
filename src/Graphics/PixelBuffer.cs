@@ -417,6 +417,27 @@ namespace WolfCurses.Graphics
         }
 
         /// <summary>
+        ///     Composites a single pixel over what is already there, clipped to the image rather than refused by it.
+        ///     <para>
+        ///         The compositing counterpart of <see cref="SetPixel" />, which paints and throws. This is the one a
+        ///         caller rasterizing its own shapes wants: anti-aliased edges are partly transparent by nature, so they
+        ///         have to blend, and a computed shape routinely strays off the edge, so it has to clip. It goes through
+        ///         the same single blend every other <c>Draw</c> method here uses, so a shape built from it agrees with
+        ///         <see cref="DrawImage" /> to the last rounding step.
+        ///     </para>
+        /// </summary>
+        /// <param name="x">Column, which may lie outside the image.</param>
+        /// <param name="y">Row, which may lie outside the image.</param>
+        /// <param name="color">The colour to composite; a translucent one blends, an opaque one replaces.</param>
+        public void DrawPixel(int x, int y, Rgba32 color)
+        {
+            if ((uint) x >= (uint) Width || (uint) y >= (uint) Height || color.A == 0)
+                return;
+
+            BlendInto((y * Width + x) * BytesPerPixel, color.R, color.G, color.B, color.A);
+        }
+
+        /// <summary>
         ///     Draws a one-pixel-wide straight line between two points, compositing it over what is already there.
         ///     Both endpoints are included, and the line is clipped to the image rather than refused by it.
         /// </summary>
