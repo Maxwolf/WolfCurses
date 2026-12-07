@@ -189,14 +189,18 @@ namespace WolfCurses.Games.Tests.Chess
         {
             var game = new ChessGame("r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4");
 
+            // Two against THREE, not four, for the reason the slicing test above gives: the bot's three-second
+            // hard deadline is designed to change the answer when it fires, and depth 4 is enough work that a
+            // shared CI runner (four test projects running at once) crossed it and stopped at depth 3. Depth 3 is
+            // around a twentieth of that, so it cannot get near the deadline, and it is still deeper.
             var shallow = new WolfChessBot(2);
-            var deep = new WolfChessBot(4);
+            var deep = new WolfChessBot(3);
 
             Assert.True(Decide(shallow, game).IsValid);
             Assert.True(Decide(deep, game).IsValid);
 
             Assert.Equal(2, shallow.CompletedDepth);
-            Assert.Equal(4, deep.CompletedDepth);
+            Assert.Equal(3, deep.CompletedDepth);
             Assert.True(deep.NodesSearched > shallow.NodesSearched);
         }
 
