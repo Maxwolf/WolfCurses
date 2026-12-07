@@ -260,7 +260,7 @@ string image = tach.RenderImage(rpm / 1000d, 240, 240);   // anti-aliased, sixel
 - **`LinearGauge`**: thermometer, fuel or oil pressure, upright or lying down, as a filling column or a pointer.
 - **`LedGauge`**: a VU meter or shift-light strip of separate lights, with a peak marker. **`PeakHold`** tracks that peak (jump, hold, fall).
 
-A reading off the scale pegs the indicator but the readout still prints the true value; NaN parks the needle and shows `--`. Indicator colour comes from a `ColorRamp` if set, otherwise the zone the indicator is in, otherwise `IndicatorStyle`; `RampMode` picks whether that means the value (`Level`) or each part's own position (`Spread`, which is how a VU meter is green at the bottom and red at the top). The demo's **Gauge cluster** screen drives a whole dashboard off a simulated car, and TAB flips it between text, pixels and half blocks.
+A reading off the scale pegs the indicator but the readout still prints the true value; NaN parks the needle and shows `--`. Indicator colour comes from a `ColorRamp` if set, otherwise the zone the indicator is in, otherwise `IndicatorStyle`; `RampMode` picks whether that means the value (`Level`) or each part's own position (`Spread`, which is how a VU meter is green at the bottom and red at the top). The demo's **Gauge cluster** screen drives a whole dashboard off a simulated car, and **Gauge gallery** pages through every gauge type in its main variations (panel meter, donut, thermometer, VU meter with peak hold, spectrum analyser and more). TAB flips either screen between text, pixels and half blocks.
 
 ## Dialogs, panels and pickers
 
@@ -297,6 +297,43 @@ FileDialog.OpenFile(SimUnit, startDirectory: "C:\\", extensions: new[] { ".jpg",
 - **`FileDialog`**: browse drives and folders to pick a file or a directory.
 
 All of them ship inside the library and are discovered automatically. (If you override `AllowedWindows` to curate your window list, include the ones you use.)
+
+A few rules they share:
+
+- **ESC backs out.** A text prompt, a pick list and a file dialog cancel, firing the same callback as a blank ENTER or a typed `C`. A message box gives its negative answer: No, Cancel, or plain dismissal on an OK box. If your app uses ESC for something else, set `SimulationApp.EscapeCancelsDialogs = false` and the dialogs ignore it.
+- **You choose where the highlight starts.** `MessageBox.Confirm(SimUnit, "Delete 200 files?", onYes, onNo, defaultButton: MessageBoxResultEnum.No)` makes a stray ENTER the safe answer. The general `Show` takes the same argument. A button the box hasn't got falls back to the first one.
+- **One at a time, in order.** A dialog asked for while another is showing waits its turn and opens by itself once the first has closed, so `Show` never throws because something else is up. The first dialog's callback always fires before the next one opens. Opening the next dialog from a dialog's own callback happens at once, as it always has.
+
+## Threads, menus and the frame
+
+Hooks for apps that do more than a menu and some dialogs:
+
+- **`SimulationApp.Post(Action)`** runs code on the tick thread from any other thread, which is how a network call or a file read gets its result back to the screen. Posted actions run at the start of the next tick, in the order they were posted, and wait while a window is closing. An exception thrown by one leaves `OnTick` like any other.
+- **`MenuMinColumns`** (protected, on the window) lays the menu out in at least that many columns, so twenty items read 1 to 10 down the left and 11 to 20 down the right instead of one long column. Columns are only as wide as their items need. A console too narrow for them falls back to fewer columns. The arrow keys, typed numbers and ENTER work on the grid on screen.
+- **`DefaultForm`** (protected, on the window) is a form the window shows whenever no other form is open. It's attached at creation and after every `ClearForm`, which makes "replace the built-in menu with my own screen" a supported pattern. **`OnFormChanged(previous, current)`** fires once per real change of form. The older `OnFormChange()` still fires where it always did, including the moment inside `SetForm` when no form is attached. **`RenderMenu()`** can be overridden to draw the menu body differently.
+- **`SimulationApp.ShowDebugStatus = false`** drops the `[ | ] - Window(1): MainWindow(MainForm) - ` status from the top of each frame, so the frame starts with your `OnPreRender` text. `KeepTickSpinner = true` keeps just the spinner, which shows a frame that isn't changing is still running.
+- **`SceneGraph.FormArea`** is the rows and columns a form can fill without anything scrolling: the console size, less the status and `OnPreRender` lines, the prompt line and the blank row above it, and the bottom row the presenter never draws on. Read it from `OnRenderForm`.
+
+The package also ships `WolfCurses.xml`, so these comments show up in IntelliSense.
+
+### Changes since 2026.11.17.3
+
+All of these arrive together in the first package published after 2026.11.17.3. Every new option defaults to the old behaviour unless noted.
+
+| Change | Default | Replaces |
+| --- | --- | --- |
+| `Window.MenuMinColumns` | `1` (old behaviour) | a hand-drawn two-column menu form |
+| Menu columns sized to their items | always on | columns split evenly across the whole console |
+| ESC cancels the built-in dialogs, `SimulationApp.EscapeCancelsDialogs` | `true`; dialog prompts now mention ESC | mapping ESC to each dialog's typed cancel |
+| `defaultButton` on `MessageBox.Confirm` and `Show` | the first button (old behaviour) | injecting a Right Arrow to move to No |
+| Dialogs wait their turn instead of throwing | always on | catching "already open" and retrying |
+| `SimulationApp.Post(Action)` | n/a | your own locked queue, drained each tick |
+| `Window.DefaultForm`, `OnFormChanged`, `RenderMenu` | none (old behaviour) | deferring `OnFormChange` to the next tick |
+| `SimulationApp.ShowDebugStatus`, `KeepTickSpinner` | `true`, `false` (old behaviour) | starting `OnPreRender` with a newline |
+| `SceneGraph.FormArea` | n/a | a hand-counted chrome constant |
+| XML documentation in the package | always on | reading the source on GitHub |
+
+Two of these change what an existing app does without opting in. Dialogs used to throw when another was open; they now wait. A dialog of a different kind asked for while one is showing used to open on top of it; it now waits too, so dialogs appear in the order they were asked for. Also, a menu that reflows into columns because it's too tall now packs its columns together instead of spreading them across the console.
 
 ## Editable documents
 

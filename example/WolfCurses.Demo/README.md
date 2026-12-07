@@ -65,6 +65,15 @@ All three read fps and ms/frame, which measure different things on purpose. ms/f
 
 **Gauge cluster** is a car's dashboard on a looping drive: shift lights, a tachometer that saws up to the red line at every gear change, a speedometer, a boost ring, and temperature and fuel gauges, every needle damped so it swings rather than jumps. TAB steps through the two ways each gauge can draw itself (braille text, then an anti-aliased picture on the probed renderer, then the same picture in half blocks), and the gauge objects are the same in all three.
 
+**Gauge gallery** is the catalogue to the cluster's showpiece: every gauge type in the variations that make it a different instrument, a page per family, LEFT and RIGHT to turn the page and TAB for the same three views.
+
+- **Dials:** a 270 degree car dial with amber and red zones and a bezel, a vintage cream-faced panel meter on a 100 degree sweep, a 240 degree dial whose needle warms through a ramp as it climbs, and a full-turn gauge that runs negative.
+- **Arcs:** a ring graded along its length (`Spread`), one that changes colour as a whole with the reading (`Level`), a square-ended donut, and a half-moon coloured by its zones.
+- **Linear:** an upright thermometer column, an upright pointer gauge with low, normal and high bands, and a horizontal fuel strip and trim pointer.
+- **LED:** a stereo VU meter with `PeakHold` peak lamps, a twelve-band spectrum analyser built from vertical `LedGauge`s, and a shift light.
+
+Nothing on these pages is a special case: each instrument is one of the four gauge classes with different settings.
+
 **Pride flags** is the proof that widget colour is general rather than a special case. LEFT and RIGHT walk seventeen flags, and each one is an ordinary `BarChart` with empty labels, no separator, values hidden and all values equal, which leaves nothing on a row but a full-width bar. Give it the flag's stepped ramp in `Spread` mode and you have stripes. Nothing flag-specific was added to the library.
 
 ![The six-stripe rainbow flag drawn as a bar chart inside a titled box, with its provenance printed underneath](../../docs/demo-pride-flags.png)

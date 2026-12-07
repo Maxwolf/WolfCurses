@@ -62,6 +62,12 @@ namespace WolfCurses.Core
         private ConsolePresenter _autoPresenter;
 
         /// <summary>
+        ///     The status prefix and pre-render text of the frame being (or last) rendered: everything in front of
+        ///     the window's text, which is what <see cref="FormArea" /> needs to count. Null before the first frame.
+        /// </summary>
+        private string _lastLead;
+
+        /// <summary>
         ///     Initializes a new instance of the <see cref="SceneGraph" /> class.
         /// </summary>
         /// <param name="simUnit">Core simulation which is controlling the window manager.</param>
@@ -104,6 +110,7 @@ namespace WolfCurses.Core
         public override void Destroy()
         {
             ScreenBuffer = string.Empty;
+            _lastLead = null;
             _autoPresenter = null;
         }
 
@@ -181,17 +188,14 @@ namespace WolfCurses.Core
         /// </returns>
         private string OnRender()
         {
-            // Spinning ticker that shows activity, lets us know if application hangs or freezes.
             var tui = new StringBuilder();
-            tui.Append($"[ {_simUnit.TickPhase} ] - ");
+            tui.Append(StatusPrefix());
 
-            // Keeps track of active Windows name and active Windows current state name for debugging purposes.
-            tui.Append(_simUnit.WindowManager.FocusedWindow?.CurrentForm != null
-                ? $"Window({_simUnit.WindowManager.Count}): {_simUnit.WindowManager.FocusedWindow}({_simUnit.WindowManager.FocusedWindow.CurrentForm}) - "
-                : $"Window({_simUnit.WindowManager.Count}): {_simUnit.WindowManager.FocusedWindow}() - ");
-
-            // Allows the implementing simulation to control text before window is rendered out.
-            tui.Append(_simUnit.OnPreRender());
+            // Allows the implementing simulation to control text before window is rendered out. Kept, with the
+            // status in front of it, so a form asking for FormArea during this same render measures this frame.
+            var preRender = _simUnit.OnPreRender();
+            _lastLead = tui + preRender;
+            tui.Append(preRender);
 
             // Prints game Windows specific text and options. This typically is menus from commands, or states showing some information.
             tui.Append($"{RenderWindow()}{Environment.NewLine}");
@@ -213,6 +217,81 @@ namespace WolfCurses.Core
 
             // Outputs the result of the string builder to TUI builder above.
             return tui.ToString();
+        }
+
+        /// <summary>
+        ///     The text in front of <see cref="SimulationApp.OnPreRender" /> on the first line: the spinner and the
+        ///     focused window and form names, all of it, just the spinner, or nothing, as
+        ///     <see cref="SimulationApp.ShowDebugStatus" /> and <see cref="SimulationApp.KeepTickSpinner" /> say.
+        /// </summary>
+        private string StatusPrefix()
+        {
+            if (!_simUnit.ShowDebugStatus)
+                return _simUnit.KeepTickSpinner ? $"[ {_simUnit.TickPhase} ] " : string.Empty;
+
+            // Spinning ticker that shows activity, lets us know if application hangs or freezes. Then the active
+            // window's name and its current form's name, for debugging purposes.
+            var windows = _simUnit.WindowManager;
+            return windows.FocusedWindow?.CurrentForm != null
+                ? $"[ {_simUnit.TickPhase} ] - Window({windows.Count}): {windows.FocusedWindow}({windows.FocusedWindow.CurrentForm}) - "
+                : $"[ {_simUnit.TickPhase} ] - Window({windows.Count}): {windows.FocusedWindow}() - ";
+        }
+
+        /// <summary>
+        ///     The rows and columns a form can fill on the current frame without anything scrolling or being cut
+        ///     off: the console size, less everything the frame puts around the form.
+        ///     <para>
+        ///         Exactly what it subtracts, from the console height:
+        ///         <list type="bullet">
+        ///             <item>
+        ///                 the rows taken by the status line and <see cref="SimulationApp.OnPreRender" /> text, counted
+        ///                 as the line breaks in them. The form's first line continues the last of those lines, so
+        ///                 pre-render text that ends with a newline costs its own row and text that does not end with
+        ///                 one shares its last row with the form. With <see cref="SimulationApp.ShowDebugStatus" /> off
+        ///                 and no pre-render text, nothing;
+        ///             </item>
+        ///             <item>
+        ///                 two rows when the input prompt is showing: the blank row the frame leaves under the form
+        ///                 and the prompt line itself. None when the focused screen takes no typed input, since the
+        ///                 frame then ends with the form;
+        ///             </item>
+        ///             <item>
+        ///                 the console's bottom row, which the presenter never draws on because writing there makes
+        ///                 a terminal scroll.
+        ///             </item>
+        ///         </list>
+        ///         The columns are the full console width, since rows are drawn with line wrap off.
+        ///     </para>
+        ///     <para>
+        ///         Rows counts every line of the form's text: a leading newline (the dialogs start with one) is a
+        ///         blank first line, and a trailing newline starts one more. A form returning exactly
+        ///         <c>Rows</c> lines joined by newlines fills the screen to the line above the prompt.
+        ///     </para>
+        ///     <para>
+        ///         Read it from <see cref="Window.Form.IForm.OnRenderForm" /> to get the frame being drawn, since the
+        ///         pre-render text is taken from that same frame; read anywhere else, it describes the last frame
+        ///         drawn. Never less than one row and one column.
+        ///     </para>
+        /// </summary>
+        public (int Rows, int Columns) FormArea
+        {
+            get
+            {
+                var height = _simUnit.ConsoleHeight();
+                var width = _simUnit.ConsoleWidth();
+
+                var lead = _lastLead ?? StatusPrefix() + _simUnit.OnPreRender();
+                var leadRows = 0;
+                foreach (var character in lead)
+                    if (character == '\n')
+                        leadRows++;
+
+                var promptRows = _simUnit.WindowManager?.AcceptingInput == true ? 2 : 0;
+
+                // The visible rows the presenter manages: everything but the bottom row.
+                var visible = Math.Max(1, height - 1);
+                return (Math.Max(1, visible - leadRows - promptRows), Math.Max(1, width));
+            }
         }
 
         /// <summary>Prints game Windows specific text and options.</summary>
@@ -254,6 +333,7 @@ namespace WolfCurses.Core
         public void Clear()
         {
             ScreenBuffer = string.Empty;
+            _lastLead = null;
         }
     }
 }

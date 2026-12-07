@@ -12,7 +12,7 @@ namespace WolfCurses.Controls
     ///     The default <see cref="SimulationApp.AllowedWindows" /> discovers it automatically; an app that overrides
     ///     <c>AllowedWindows</c> must include it in the list.
     /// </summary>
-    public sealed class FileDialogWindow : Window<FileDialogCommandsEnum, FileDialogData>
+    public sealed class FileDialogWindow : Window<FileDialogCommandsEnum, FileDialogData>, IModalDialog
     {
         /// <summary>Initializes a new instance of the <see cref="FileDialogWindow" /> class.</summary>
         /// <param name="simUnit">Core simulation which is controlling the window.</param>

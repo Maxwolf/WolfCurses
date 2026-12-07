@@ -48,11 +48,31 @@ namespace WolfCurses.Controls
 
             var boxed = new Box {Title = "Input", Padding = 1}.Render(body.ToString());
 
+            var cancel = DialogKeys.EscapeCancels(SimUnit) ? "blank or ESC" : "blank";
             ParentWindow.PromptText = data.Masked
-                ? "Enter value (hidden), or blank to cancel:"
-                : "Enter value, or blank to cancel:";
+                ? $"Enter value (hidden), or {cancel} to cancel:"
+                : $"Enter value, or {cancel} to cancel:";
 
             return Environment.NewLine + boxed;
+        }
+
+        /// <summary>
+        ///     ESC cancels, firing the same callback a blank ENTER does. Whatever was typed is thrown away with the
+        ///     dialog: left in the shared input buffer it would turn up on the next screen's prompt, and for a masked
+        ///     prompt that would be a password echoed in clear.
+        /// </summary>
+        /// <param name="key">The key that was pressed.</param>
+        public override void OnKeyPressed(ConsoleKey key)
+        {
+            var data = Data;
+            if (data == null || !data.Initialized)
+                return;
+
+            if (key != ConsoleKey.Escape || !DialogKeys.EscapeCancels(SimUnit))
+                return;
+
+            SimUnit?.InputManager?.ClearBuffer();
+            Cancel(data);
         }
 
         /// <inheritdoc />

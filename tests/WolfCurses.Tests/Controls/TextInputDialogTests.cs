@@ -154,13 +154,24 @@ namespace WolfCurses.Tests.Controls
         }
 
         [Fact]
-        public void Prompt_WhenAlreadyOpen_Throws()
+        public void Prompt_WhenAlreadyOpen_WaitsForTheFirstInsteadOfThrowing()
         {
+            // Used to throw; now the second prompt waits for the first and opens by itself once it is answered.
             var app = new ControlsHostApp();
-            TextInputDialog.Prompt(app, "First?", _ => { });
+            string first = null;
+            string second = null;
+            TextInputDialog.Prompt(app, "First?", v => first = v);
             app.OnTick(false);
 
-            Assert.Throws<InvalidOperationException>(() => TextInputDialog.Prompt(app, "Second?", _ => { }));
+            TextInputDialog.Prompt(app, "Second?", v => second = v);
+            Send(app, "alpha");
+            Assert.Equal("alpha", first);
+            Assert.Null(second);
+
+            app.PumpInput();
+            Assert.Contains("Second?", app.SceneGraph.ScreenBuffer);
+            Send(app, "beta");
+            Assert.Equal("beta", second);
 
             app.Destroy();
         }

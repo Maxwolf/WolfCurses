@@ -27,7 +27,7 @@ namespace WolfCurses.Controls
         /// <summary>Invoked with the accepted value.</summary>
         public Action<string> OnSubmit { get; private set; }
 
-        /// <summary>Invoked if the user cancels (submits a blank line). Optional.</summary>
+        /// <summary>Invoked if the user cancels (submits a blank line, or presses ESC). Optional.</summary>
         public Action OnCancelled { get; private set; }
 
         /// <summary>The most recent validation error to display, or null when there is none.</summary>

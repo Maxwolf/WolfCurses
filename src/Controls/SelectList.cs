@@ -127,11 +127,21 @@ namespace WolfCurses.Controls
                     "To use SelectList, include typeof(WolfCurses.Controls.SelectListWindow) in your " +
                     "SimulationApp.AllowedWindows override.");
 
+            // A pick list asked for while another dialog is showing waits its turn rather than throwing; see
+            // WolfCurses.Core.DialogQueue for the rules.
+            simulation.Dialogs.Open(() =>
+                OpenNow(simulation, title, options, multiSelect, onChosen, onCancelled, initiallySelected));
+        }
+
+        /// <summary>The second half of Show, run once the dialog queue says the way is clear.</summary>
+        private static void OpenNow(SimulationApp simulation, string title, List<string> options, bool multiSelect,
+            Action<IReadOnlyList<int>> onChosen, Action onCancelled, IEnumerable<int> initiallySelected)
+        {
             simulation.WindowManager.Add(typeof (SelectListWindow));
 
             // Windows are single-instance per type, so a second open re-activates the existing window instead of a
-            // fresh one. Fail loudly if one is already showing (Initialized) or mid-close (ShouldRemoveMode) rather
-            // than silently reconfiguring it and dropping the first caller's callback.
+            // fresh one. The dialog queue never opens one while a pick list is showing, so reaching the throw below
+            // is a broken invariant; it still fails loudly rather than silently reconfiguring the window.
             var focused = simulation.WindowManager.FocusedWindow;
             if (focused is not SelectListWindow window || window.ShouldRemoveMode ||
                 focused.UserData is not SelectListData data || data.Initialized)

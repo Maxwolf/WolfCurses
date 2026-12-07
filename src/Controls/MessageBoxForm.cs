@@ -13,10 +13,15 @@ namespace WolfCurses.Controls
     /// <summary>
     ///     Draws the message (framed with a <see cref="Box" />) with a button bar under it, and turns the user's
     ///     answer into a <see cref="MessageBoxResultEnum" />. Two answering styles are both always live: Left/Right
-    ///     move a highlight along the buttons and ENTER presses the highlighted one (the first button is highlighted
+    ///     move a highlight along the buttons and ENTER presses the highlighted one (the default button is highlighted
     ///     from the start, so a bare ENTER takes the dialog's default), while the typed style keeps its original
     ///     meanings — an OK dialog is dismissed by any submitted line, a yes/no dialog accepts Y/N (and spelled-out
     ///     variants), a yes/no/cancel dialog also C.
+    ///     <para>
+    ///         The default button is the first one unless the caller named another
+    ///         (<see cref="MessageBoxData.DefaultButton" />). ESC gives the negative answer, the last button on the
+    ///         bar, unless the application turned that off with <see cref="SimulationApp.EscapeCancelsDialogs" />.
+    ///     </para>
     /// </summary>
     [ParentWindow(typeof (MessageBoxWindow))]
     public sealed class MessageBoxForm : Form<MessageBoxData>
@@ -36,12 +41,23 @@ namespace WolfCurses.Controls
 
         private MessageBoxData Data => UserData;
 
-        /// <summary>Keeps the highlight sized to the button set and parked on the first button until moved.</summary>
+        /// <summary>
+        ///     Keeps the highlight sized to the button set and parked on the default button until moved: the one the
+        ///     caller asked for, or the first when it asked for none or for one this box does not have.
+        /// </summary>
         private void SyncHighlight(MessageBoxData data)
         {
-            _navigator.Resize(ButtonsFor(data.Buttons).Count);
-            if (!_navigator.HasSelection)
-                _navigator.Select(0);
+            var buttons = ButtonsFor(data.Buttons);
+            _navigator.Resize(buttons.Count);
+            if (_navigator.HasSelection)
+                return;
+
+            var start = 0;
+            for (var i = 0; i < buttons.Count; i++)
+                if (buttons[i].Result == data.DefaultButton)
+                    start = i;
+
+            _navigator.Select(start);
         }
 
         /// <inheritdoc />
@@ -50,6 +66,15 @@ namespace WolfCurses.Controls
             var data = Data;
             if (data == null || !data.Initialized)
                 return;
+
+            // ESC gives the box's negative answer: the last button of the bar, which is No, Cancel, or the lone OK.
+            if (key == ConsoleKey.Escape && DialogKeys.EscapeCancels(SimUnit))
+            {
+                var buttons = ButtonsFor(data.Buttons);
+                SimUnit?.InputManager?.ClearBuffer();
+                Respond(data, buttons[buttons.Count - 1].Result);
+                return;
+            }
 
             SyncHighlight(data);
             _navigator.HandleKey(key);
@@ -80,7 +105,7 @@ namespace WolfCurses.Controls
             var boxed = new Box {Title = title, Padding = 1}.Render(
                 data.Message + Environment.NewLine + Environment.NewLine + bar);
 
-            ParentWindow.PromptText = PromptFor(data.Buttons);
+            ParentWindow.PromptText = PromptFor(data.Buttons, DialogKeys.EscapeCancels(SimUnit));
 
             return Environment.NewLine + boxed;
         }
@@ -184,14 +209,20 @@ namespace WolfCurses.Controls
             return answer is "N" or "NO" or "FALSE";
         }
 
-        private static string PromptFor(MessageBoxButtonsEnum buttons)
+        /// <summary>
+        ///     The prompt line under the box. With ESC enabled it is named beside the answer it gives (No on a yes/no
+        ///     box, Cancel on a yes/no/cancel box), and with it disabled the line reads exactly as it always did. An
+        ///     OK box does not mention it: ENTER already dismisses it, and ESC doing the same needs no advertising.
+        /// </summary>
+        private static string PromptFor(MessageBoxButtonsEnum buttons, bool escapeCancels)
         {
+            var escape = escapeCancels ? DialogKeys.EscapeSuffix : string.Empty;
             switch (buttons)
             {
                 case MessageBoxButtonsEnum.YesNo:
-                    return "Arrows + ENTER, or [Y]es  [N]o";
+                    return "Arrows + ENTER, or [Y]es  [N]o" + escape;
                 case MessageBoxButtonsEnum.YesNoCancel:
-                    return "Arrows + ENTER, or [Y]es  [N]o  [C]ancel";
+                    return "Arrows + ENTER, or [Y]es  [N]o  [C]ancel" + escape;
                 default:
                     return "Press ENTER to continue";
             }

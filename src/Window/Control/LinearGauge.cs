@@ -134,8 +134,8 @@ namespace WolfCurses.Window.Control
             // Zones as a strip between the ticks and the tube.
             foreach (var zone in Zones)
             {
-                var from = FractionOf(zone.From);
-                var to = FractionOf(zone.To);
+                var from = ZoneFraction(zone.From) ?? 1d;
+                var to = ZoneFraction(zone.To) ?? 0d;
                 if (to > from)
                     frame.Rect(buffer, AlongAt(from), AlongAt(to), tickEnd + gap * 0.15d, tickEnd + gap * 0.75d, 0d,
                         zone.Color.Rgb.WithAlpha(255));
@@ -253,27 +253,28 @@ namespace WolfCurses.Window.Control
         /// <summary>The upright text rendering: caption, scale with column or pointer, readout.</summary>
         private string RenderVertical(double value)
         {
-            var hasLabel = !string.IsNullOrEmpty(Label);
+            var caption = CaptionCells();
+            var hasLabel = caption.Length > 0;
             var ticks = MajorPositions(Length, true);
 
             var gutter = 0;
             if (ShowScale)
             {
                 foreach (var pair in ticks)
-                    gutter = Math.Max(gutter, ScaleText(pair.Value.Value).Length);
+                    gutter = Math.Max(gutter, ScaleCells(pair.Value.Value).Length);
             }
 
             // A pointer is one glyph wide whatever the column's thickness would have been.
             var barCells = Style == LinearGaugeStyleEnum.Column ? BarThickness : 1;
             var barStart = gutter + 1;
-            var width = Math.Max(barStart + barCells, Math.Max(hasLabel ? Label.Length : 0,
+            var width = Math.Max(barStart + barCells, Math.Max(hasLabel ? caption.Length : 0,
                 ShowReadout ? ReadoutWidth() : 0));
             var top = hasLabel ? 1 : 0;
             var rows = top + Length + (ShowReadout ? 1 : 0);
             var grid = NewGrid(width, rows);
 
             if (hasLabel)
-                grid.DrawText(CenteredStart((width - 1) / 2d, Label.Length, width), 0, Label, LabelStyle);
+                grid.DrawText(CenteredStart((width - 1) / 2d, caption.Length, width), 0, caption, LabelStyle);
 
             var fraction = FractionOf(value);
             var eighths = (int) Math.Round(fraction * Length * 8d, MidpointRounding.AwayFromZero);
@@ -294,7 +295,7 @@ namespace WolfCurses.Window.Control
 
                 if (isTick && ShowScale)
                 {
-                    var text = ScaleText(tick.Value);
+                    var text = ScaleCells(tick.Value);
                     grid.DrawText(gutter - text.Length, y, text, ScaleStyle);
                 }
 
@@ -314,17 +315,18 @@ namespace WolfCurses.Window.Control
 
             if (ShowReadout)
             {
-                var readout = ReadoutText(value);
+                var readout = FitReadout(value, width);
                 grid.DrawText(width - readout.Length, rows - 1, readout, ReadoutStyle);
             }
 
-            return grid.Render();
+            return TerminalCells.Render(grid);
         }
 
         /// <summary>The lying-down text rendering: caption and readout, bar, axis, scale numbers.</summary>
         private string RenderHorizontal(double value)
         {
-            var hasLabel = !string.IsNullOrEmpty(Label);
+            var caption = CaptionCells();
+            var hasLabel = caption.Length > 0;
             var header = hasLabel || ShowReadout ? 1 : 0;
 
             // A pointer is one row tall whatever the column's thickness would have been.
@@ -335,14 +337,17 @@ namespace WolfCurses.Window.Control
 
             if (ShowReadout)
             {
-                var readout = ReadoutText(value);
+                var readout = FitReadout(value, width);
                 grid.DrawText(width - readout.Length, 0, readout, ReadoutStyle);
-                if (hasLabel && Label.Length + 1 + ReadoutWidth() <= width)
-                    grid.DrawText(0, 0, Label, LabelStyle);
+
+                // Judged against the widest the readout gets, so the caption does not blink in and out as the value
+                // moves, and against this readout too, so it is never drawn into an unusually long one.
+                if (hasLabel && caption.Length + 1 + Math.Max(ReadoutWidth(), readout.Length) <= width)
+                    grid.DrawText(0, 0, caption, LabelStyle);
             }
             else if (hasLabel)
             {
-                grid.DrawText(0, 0, Label, LabelStyle);
+                grid.DrawText(0, 0, caption, LabelStyle);
             }
 
             var fraction = FractionOf(value);
@@ -379,7 +384,7 @@ namespace WolfCurses.Window.Control
                 if (!isTick || !ShowScale)
                     continue;
 
-                var text = ScaleText(tick.Value);
+                var text = ScaleCells(tick.Value);
                 var start = CenteredStart(c, text.Length, width);
                 if (start <= lastEnd + 1)
                     continue;
@@ -388,7 +393,7 @@ namespace WolfCurses.Window.Control
                 lastEnd = start + text.Length - 1;
             }
 
-            return grid.Render();
+            return TerminalCells.Render(grid);
         }
 
         /// <summary>

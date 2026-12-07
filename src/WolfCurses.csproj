@@ -12,6 +12,12 @@
     <Version>11.0.0</Version>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- Writes WolfCurses.xml beside the DLL, which pack then ships in lib/<tfm>/, so the /// comments reach
+         IntelliSense in consuming apps instead of only the source on GitHub. CS1591 (public member with no
+         comment) is silenced because it is a coverage nag, not a defect: the comment-quality warnings that do
+         matter (a malformed tag, a cref to nothing) stay on. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

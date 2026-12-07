@@ -21,15 +21,30 @@ namespace WolfCurses.Controls
         /// <summary>Invoked with the pressed button when the user answers.</summary>
         public Action<MessageBoxResultEnum> OnResult { get; private set; }
 
-        /// <summary>True once <see cref="Initialize" /> has run.</summary>
+        /// <summary>True once one of the <c>Initialize</c> overloads has run.</summary>
         public bool Initialized { get; private set; }
 
-        /// <summary>Configures the dialog.</summary>
+        /// <summary>
+        ///     The button highlighted when the dialog opens, which a bare ENTER presses. Null means the first button.
+        ///     Not checked against <see cref="Buttons" /> here: the form falls back to the first button when it names
+        ///     one the dialog does not have.
+        /// </summary>
+        public MessageBoxResultEnum? DefaultButton { get; private set; }
+
+        /// <summary>Configures the dialog, highlighting the first button.</summary>
         public void Initialize(string message, MessageBoxButtonsEnum buttons, Action<MessageBoxResultEnum> onResult)
+        {
+            Initialize(message, buttons, onResult, null);
+        }
+
+        /// <summary>Configures the dialog, highlighting <paramref name="defaultButton" /> (null: the first button).</summary>
+        public void Initialize(string message, MessageBoxButtonsEnum buttons, Action<MessageBoxResultEnum> onResult,
+            MessageBoxResultEnum? defaultButton)
         {
             Message = message ?? string.Empty;
             Buttons = buttons;
             OnResult = onResult;
+            DefaultButton = defaultButton;
             Initialized = true;
         }
     }

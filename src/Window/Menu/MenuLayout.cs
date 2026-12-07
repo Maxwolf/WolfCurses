@@ -45,7 +45,22 @@ namespace WolfCurses.Window.Menu
         public static string Compose(IReadOnlyList<string> rows, int highlightedIndex, int availableRows,
             int totalWidth)
         {
-            var columns = ComputeColumnCount(rows.Count, availableRows, totalWidth);
+            return ComposeGrid(rows, highlightedIndex, ComputeColumnCount(rows.Count, availableRows, totalWidth),
+                totalWidth);
+        }
+
+        /// <summary>
+        ///     Composes the menu block in a column count already decided (by <see cref="ComputeColumnCount(int,int,int,int)" />):
+        ///     one item per line for a single column, exactly as the menu always looked, or column-major otherwise.
+        /// </summary>
+        /// <param name="rows">The undecorated "N. Description" rows, in menu order.</param>
+        /// <param name="highlightedIndex">The highlighted row's index, or -1 when nothing is highlighted.</param>
+        /// <param name="columns">How many columns to lay the rows out in.</param>
+        /// <param name="totalWidth">The console width the columns are fitted into.</param>
+        /// <returns>The composed menu, one physical row per line, each ending in a newline.</returns>
+        public static string ComposeGrid(IReadOnlyList<string> rows, int highlightedIndex, int columns,
+            int totalWidth)
+        {
             if (columns <= 1)
             {
                 // The original single-column rendering, unchanged: the two-space indent, or the cursor once summoned.
@@ -83,9 +98,44 @@ namespace WolfCurses.Window.Menu
             var neededByHeight = (itemCount + availableRows - 1) / availableRows;
 
             // ...but never so many that a column has no room to say anything.
-            var fitByWidth = Math.Max(1, (totalWidth + ColumnGap) / (MinCellWidth + ColumnGap));
+            return Math.Clamp(neededByHeight, 1, FitByWidth(totalWidth));
+        }
 
-            return Math.Clamp(neededByHeight, 1, fitByWidth);
+        /// <summary>
+        ///     How many columns the menu uses when the window asks for at least <paramref name="minColumns" />: the
+        ///     larger of that and what the height alone needs, still capped by how many readable columns the width
+        ///     holds, so a narrow console falls back to fewer columns (down to one) rather than unreadable slivers.
+        ///     <para>
+        ///         An explicit request is honoured however short the menu, unlike the automatic reflow, which leaves
+        ///         menus under <see cref="MinItemsToReflow" /> items alone. It never produces a column with nothing
+        ///         in it: three items asked into five columns get three. With <paramref name="minColumns" /> at one
+        ///         this is exactly <see cref="ComputeColumnCount(int,int,int)" />.
+        ///     </para>
+        /// </summary>
+        /// <param name="itemCount">How many menu items there are.</param>
+        /// <param name="availableRows">Console rows the menu may use.</param>
+        /// <param name="totalWidth">Console width.</param>
+        /// <param name="minColumns">The fewest columns the window wants.</param>
+        /// <returns>The column count, at least one.</returns>
+        public static int ComputeColumnCount(int itemCount, int availableRows, int totalWidth, int minColumns)
+        {
+            var byHeight = ComputeColumnCount(itemCount, availableRows, totalWidth);
+            if (minColumns <= byHeight || itemCount <= 1)
+                return byHeight;
+
+            var wanted = Math.Min(Math.Min(minColumns, itemCount), FitByWidth(totalWidth));
+            if (wanted <= byHeight)
+                return byHeight;
+
+            // Column-major filling can leave trailing columns empty (5 items in 4 columns of 2 rows fill only 3), so
+            // settle on the number of columns the rows actually reach.
+            return (itemCount + RowsPerColumn(itemCount, wanted) - 1) / RowsPerColumn(itemCount, wanted);
+        }
+
+        /// <summary>How many columns of at least <see cref="MinCellWidth" /> fit across the width.</summary>
+        private static int FitByWidth(int totalWidth)
+        {
+            return Math.Max(1, (totalWidth + ColumnGap) / (MinCellWidth + ColumnGap));
         }
 
         /// <summary>
@@ -152,6 +202,12 @@ namespace WolfCurses.Window.Menu
         ///     <paramref name="columns" /> fixed-width columns. The <see cref="ListNavigator" /> cursor decorates the
         ///     one highlighted cell in place, and every cell is fitted to its column so the grid stays square even with
         ///     a highlight escape or a truncation ellipsis inside it.
+        ///     <para>
+        ///         A column is only as wide as the longest item needs (plus the cursor prefix), and never wider than
+        ///         an even share of the console. Splitting the whole width evenly regardless put two short columns a
+        ///         hundred characters apart on a wide terminal; now they sit side by side, <see cref="ColumnGap" />
+        ///         apart, and only shrink (truncating with an ellipsis) when the console is too narrow for them.
+        ///     </para>
         /// </summary>
         private static string ComposeColumns(IReadOnlyList<string> rows, int highlightedIndex, int columns,
             int totalWidth)
@@ -159,7 +215,13 @@ namespace WolfCurses.Window.Menu
             // One column of slack so a full physical row never lands on the console's last cell, which scrolls a
             // classic console. Each cell carries DecorateRow's two-column cursor prefix; the text gets what is left.
             var usableWidth = Math.Max(columns * 4, totalWidth - 1);
-            var cellWidth = Math.Max(4, (usableWidth - (columns - 1) * ColumnGap) / columns);
+            var evenShare = Math.Max(4, (usableWidth - (columns - 1) * ColumnGap) / columns);
+
+            var longest = 0;
+            foreach (var row in rows)
+                longest = Math.Max(longest, row.Length);
+
+            var cellWidth = Math.Max(4, Math.Min(longest + 2, evenShare));
             var innerWidth = Math.Max(1, cellWidth - 2);
 
             var rowsPerColumn = RowsPerColumn(rows.Count, columns);

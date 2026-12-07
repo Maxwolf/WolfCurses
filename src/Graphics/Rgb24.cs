@@ -35,7 +35,7 @@ namespace WolfCurses.Graphics
         ///         in either direction. A widening that invented opacity would silently turn a fade into a solid, and a
         ///         narrowing would silently drop the alpha — and a conversion that looks obviously right while quietly
         ///         recolouring everything is a mistake this library has already made once, in the hand-written table
-        ///         that maps <see cref="ConsoleColor" /> to its ANSI number.
+        ///         that maps <see cref="System.ConsoleColor" /> to its ANSI number.
         ///     </para>
         /// </summary>
         /// <param name="a">Alpha channel, 0 (transparent) to 255 (opaque).</param>

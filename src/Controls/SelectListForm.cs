@@ -63,6 +63,15 @@ namespace WolfCurses.Controls
             if (data == null || !data.Initialized)
                 return;
 
+            // ESC cancels, single and multi alike: exactly the typed C. The buffer is cleared because a half-typed
+            // number left in it would otherwise greet whatever screen comes next.
+            if (key == ConsoleKey.Escape && DialogKeys.EscapeCancels(SimUnit))
+            {
+                SimUnit?.InputManager?.ClearBuffer();
+                Cancel(data);
+                return;
+            }
+
             SyncHighlight(data);
             if (_navigator.HandleKey(key))
             {
@@ -126,7 +135,7 @@ namespace WolfCurses.Controls
             var title = string.IsNullOrEmpty(data.Title) ? data.MultiSelect ? "Select" : "Choose" : data.Title;
             var boxed = new Box {Title = title, Padding = 0}.Render(body.ToString().TrimEnd('\r', '\n'));
 
-            ParentWindow.PromptText = BuildPrompt(data, totalPages);
+            ParentWindow.PromptText = BuildPrompt(data, totalPages, DialogKeys.EscapeCancels(SimUnit));
 
             return Environment.NewLine + boxed;
         }
@@ -236,12 +245,13 @@ namespace WolfCurses.Controls
             callback?.Invoke();
         }
 
-        private static string BuildPrompt(SelectListData data, int totalPages)
+        private static string BuildPrompt(SelectListData data, int totalPages, bool escapeCancels)
         {
             var paging = totalPages > 1 ? "  [N]ext  [P]rev" : string.Empty;
+            var cancel = escapeCancels ? "[C]ancel" + DialogKeys.EscapeSuffix : "[C]ancel";
             return data.MultiSelect
-                ? $"SPACE toggles, ENTER confirms (or #,  [S]elect  [A]ll  [X]clear{paging}),  [C]ancel:"
-                : $"ENTER chooses the highlighted (or type a number){paging},  [C]ancel:";
+                ? $"SPACE toggles, ENTER confirms (or #,  [S]elect  [A]ll  [X]clear{paging}),  {cancel}:"
+                : $"ENTER chooses the highlighted (or type a number){paging},  {cancel}:";
         }
 
         private static int TotalPages(int count)

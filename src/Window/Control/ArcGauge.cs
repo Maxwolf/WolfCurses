@@ -2,6 +2,7 @@
 // Timestamp 12/06/2026
 
 using System;
+using System.Collections.Generic;
 using WolfCurses.Graphics;
 
 namespace WolfCurses.Window.Control
@@ -47,6 +48,7 @@ namespace WolfCurses.Window.Control
         /// <inheritdoc />
         public override string Render(double value)
         {
+            var caption = CaptionCells();
             Validate();
             if (Columns < 1)
                 throw new ArgumentOutOfRangeException(nameof(Columns), Columns, "Arc width must be positive.");
@@ -99,20 +101,39 @@ namespace WolfCurses.Window.Control
 
             var hubRow = Math.Clamp((int) Math.Floor(cy + 0.5d) / 4, 0, Rows - 1);
             var row = hubRow;
+
+            // What the readout and caption cover, so a scale number at the ends of a shallow arc, which lands on
+            // the same rows, is left out rather than written over them.
+            var taken = new List<(int Row, int Start, int End)>();
             if (ShowReadout)
             {
-                var readout = ReadoutText(value);
-                grid.DrawText(CenteredStart(cx / 2d, readout.Length, Columns), row, readout, ReadoutStyle);
+                var readout = FitReadout(value, Columns);
+                var readoutStart = CenteredStart(cx / 2d, readout.Length, Columns);
+                grid.DrawText(readoutStart, row, readout, ReadoutStyle);
+                var reserved = ReadoutWidth();
+                var reservedStart = CenteredStart(cx / 2d, reserved, Columns);
+                taken.Add((row, Math.Min(readoutStart, reservedStart),
+                    Math.Max(readoutStart + readout.Length, reservedStart + reserved)));
                 row++;
             }
 
-            if (!string.IsNullOrEmpty(Label) && row < Rows)
-                grid.DrawText(CenteredStart(cx / 2d, Label.Length, Columns), row, Label, LabelStyle);
+            if (caption.Length > 0 && row < Rows)
+            {
+                var labelStart = CenteredStart(cx / 2d, caption.Length, Columns);
+                grid.DrawText(labelStart, row, caption, LabelStyle);
+                taken.Add((row, labelStart, labelStart + caption.Length));
+            }
+
+            bool Free(int textRow, int start, int length)
+            {
+                // One clear column either side, so a number never runs straight on into a word.
+                return !taken.Exists(t => t.Row == textRow && start <= t.End && t.Start <= start + length);
+            }
 
             if (ShowScale && !closed)
             {
-                var minimum = ScaleText(Minimum);
-                var maximum = ScaleText(Maximum);
+                var minimum = ScaleCells(Minimum);
+                var maximum = ScaleCells(Maximum);
                 var (sx, sy) = GaugeRaster.Direction(start);
                 var (ex, ey) = GaugeRaster.Direction(start + sweep);
                 var startRow = (int) Math.Floor(cy + sy * radius + 0.5d) / 4 + 1;
@@ -123,14 +144,14 @@ namespace WolfCurses.Window.Control
                 // Only when the two numbers would not run into each other, which on a narrow open arc they can.
                 if (startRow != endRow || minimumStart + minimum.Length < maximumStart)
                 {
-                    if (startRow < Rows)
+                    if (startRow < Rows && Free(startRow, minimumStart, minimum.Length))
                         grid.DrawText(minimumStart, startRow, minimum, ScaleStyle);
-                    if (endRow < Rows)
+                    if (endRow < Rows && Free(endRow, maximumStart, maximum.Length))
                         grid.DrawText(maximumStart, endRow, maximum, ScaleStyle);
                 }
             }
 
-            return grid.Render();
+            return TerminalCells.Render(grid);
         }
 
         /// <inheritdoc />
@@ -157,7 +178,28 @@ namespace WolfCurses.Window.Control
             var sweep = SweepDegrees * Math.PI / 180d;
 
             if (FaceColor.HasValue)
-                GaugeRaster.Disc(buffer, cx, cy, available, FaceColor.Value.WithAlpha(255));
+            {
+                // A ring that goes most of the way round sits on a round face. A shorter one would leave a disc
+                // hanging below its ends and off the bottom of the picture, so it sits on a rounded panel cut to
+                // the space it actually uses, scale numbers included.
+                var face = FaceColor.Value.WithAlpha(255);
+                if (SweepDegrees >= 250d)
+                {
+                    GaugeRaster.Disc(buffer, cx, cy, available, face);
+                }
+                else
+                {
+                    // The caption sits below the hub, which on a shallow arc is below the ring's own ends.
+                    var bottom = cy + available * depth + scaleRoom + pad * 0.5d;
+                    if (!string.IsNullOrEmpty(Label) && inner >= 10d)
+                        bottom = Math.Max(bottom,
+                            cy + inner * 0.5d + PixelFont.GlyphHeight * FontScale(available, 45d) + pad * 0.5d);
+
+                    bottom = Math.Min(bottom, height);
+                    GaugeRaster.RoundRect(buffer, cx - available, cy - available, available * 2d,
+                        bottom - (cy - available), available * 0.2d, face);
+                }
+            }
 
             var track = PixelColor(TrackStyle, DefaultTrack);
             GaugeRaster.RingSector(buffer, cx, cy, inner, outer, start, sweep, RoundCaps, _ => track);
@@ -189,10 +231,17 @@ namespace WolfCurses.Window.Control
             if (ShowReadout)
             {
                 var readout = ReadoutText(value);
+                // Measured at a large height and scaled, because stroke and gap widths have a one-pixel floor that
+                // makes a measurement at a tiny height several times too wide. Then one correction for what is left
+                // of that floor at the height chosen.
                 var digitHeight = inner * 0.5d;
-                var unitWidth = PixelFont.MeasureSevenSegment(readout, 1d);
+                var budget = inner * 1.5d;
+                var unitWidth = PixelFont.MeasureSevenSegment(readout, 100d) / 100d;
                 if (unitWidth > 0d)
-                    digitHeight = Math.Min(digitHeight, inner * 1.5d / unitWidth);
+                    digitHeight = Math.Min(digitHeight, budget / unitWidth);
+                var measured = PixelFont.MeasureSevenSegment(readout, digitHeight);
+                if (measured > budget)
+                    digitHeight *= budget / measured;
 
                 var readoutColor = PixelColor(ReadoutStyle, DefaultReadout);
                 PixelFont.DrawSevenSegment(buffer, readout,

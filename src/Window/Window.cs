@@ -309,12 +309,71 @@ namespace WolfCurses.Window
             if (Form == null)
                 return;
 
-            // Detached first, then told, so a form that clears itself from its own teardown does not recurse.
+            var closing = DetachForm();
+
+            // A window with a default form goes back to it, which is what "back to the menu" means for a window
+            // whose menu is a form. Not while the window is being removed or the whole stack is being torn down:
+            // a form attached then would be created only to be dropped, and its OnFormPostCreate would run work
+            // for a screen nobody will see.
+            var defaultForm = DefaultForm;
+            if (defaultForm != null && !ShouldRemoveMode && _simUnit?.WindowManager?.ClosingAllForms != true)
+            {
+                AttachForm(defaultForm);
+                OnFormChanged(closing, Form);
+                return;
+            }
+
+            OnFormChanged(closing, null);
+        }
+
+        /// <summary>
+        ///     Detaches the current form and tells it, then fires the legacy <see cref="OnFormChange" />. Detached
+        ///     first, then told, so a form that clears itself from its own teardown does not recurse.
+        /// </summary>
+        /// <returns>The form that was detached.</returns>
+        private IForm DetachForm()
+        {
             var closing = Form;
             Form = null;
             closing.OnFormClosing();
 
             OnFormChange();
+            return closing;
+        }
+
+        /// <summary>
+        ///     Creates and attaches a form with nothing attached, then fires the legacy <see cref="OnFormChange" />.
+        ///     The half of <see cref="SetForm" /> that <see cref="ClearForm" /> also needs for the default form.
+        /// </summary>
+        /// <param name="stateType">The form type to create.</param>
+        private void AttachForm(Type stateType)
+        {
+            // States and modes both direct calls to window manager for adding a state.
+            Form = _simUnit.WindowManager.CreateStateFromType(this, stateType);
+
+            // Fire method that will allow attaching state to know it is ready for work.
+            Form.OnFormPostCreate();
+
+            // Allows underlying parent game Windows to the state understand it changed.
+            OnFormChange();
+        }
+
+        /// <summary>
+        ///     Shows <see cref="DefaultForm" /> if the window has one and nothing else is attached. Called when the
+        ///     window is created and on every tick, the second so a subclass whose
+        ///     <see cref="OnWindowPostCreate" /> override skips the base call still ends up showing its default.
+        /// </summary>
+        private void EnsureDefaultForm()
+        {
+            if (Form != null || ShouldRemoveMode || _simUnit?.WindowManager == null)
+                return;
+
+            var defaultForm = DefaultForm;
+            if (defaultForm == null)
+                return;
+
+            AttachForm(defaultForm);
+            OnFormChanged(null, Form);
         }
 
         /// <summary>
@@ -335,7 +394,7 @@ namespace WolfCurses.Window
                     _menuPrompt.Append($"{MenuHeader}{Environment.NewLine}{Environment.NewLine}");
 
                 // Prints out the number and description for every menu choice.
-                RenderMenuCommands();
+                _menuPrompt.Append(RenderMenu());
 
                 // Footer text for below menu.
                 if (!string.IsNullOrEmpty(MenuFooter))
@@ -457,9 +516,8 @@ namespace WolfCurses.Window
         ///     <para>
         ///         The column count is worked out from the live console rather than remembered from the last render,
         ///         so a window resized between two key presses steps through the grid that is on screen now. Both
-        ///         paths reach it through <see cref="MenuAvailableRows" /> and
-        ///         <see cref="MenuLayout.ComputeColumnCount" />, so what the renderer drew and what an arrow key
-        ///         moves through cannot drift apart.
+        ///         paths reach it through <see cref="MenuColumnCount" />, so what the renderer drew and what an arrow
+        ///         key moves through cannot drift apart.
         ///     </para>
         /// </summary>
         /// <param name="key">The key that was pressed; anything but Left or Right is ignored.</param>
@@ -475,8 +533,7 @@ namespace WolfCurses.Window
             if (delta == 0)
                 return;
 
-            var columns = MenuLayout.ComputeColumnCount(_menuCommands.Count, MenuAvailableRows(),
-                AnsiConsole.SafeWindowWidth());
+            var columns = MenuColumnCount(ConsoleWidth());
             if (columns <= 1)
                 return;
 
@@ -567,7 +624,8 @@ namespace WolfCurses.Window
         /// </summary>
         public virtual void OnWindowPostCreate()
         {
-            // Nothing to see here, move along...
+            // A window with a default form shows it from the start. Nothing at all happens for one without.
+            EnsureDefaultForm();
         }
 
         /// <summary>
@@ -642,18 +700,14 @@ namespace WolfCurses.Window
         /// <remarks>If Windows does not support given state, an argument exception will be thrown!</remarks>
         public void SetForm(Type stateType)
         {
-            // Clear the previous state if something happens.
-            if (Form != null)
-                ClearForm();
+            // Clear the previous state if something happens. Detached directly rather than through ClearForm, so
+            // a window with a default form does not briefly put that back in between, and OnFormChanged hears one
+            // change (old to new) rather than two. The legacy OnFormChange still fires twice, as it always has.
+            var previous = Form != null ? DetachForm() : null;
 
-            // States and modes both direct calls to window manager for adding a state.
-            Form = _simUnit.WindowManager.CreateStateFromType(this, stateType);
+            AttachForm(stateType);
 
-            // Fire method that will allow attaching state to know it is ready for work.
-            Form.OnFormPostCreate();
-
-            // Allows underlying parent game Windows to the state understand it changed.
-            OnFormChange();
+            OnFormChanged(previous, Form);
         }
 
         /// <summary>
@@ -672,16 +726,78 @@ namespace WolfCurses.Window
         /// </param>
         public void OnTick(bool systemTick, bool skipDay)
         {
+            EnsureDefaultForm();
             Form?.OnTick(systemTick, skipDay);
         }
 
         /// <summary>
         ///     Allows underlying parent game Windows to the state understand it changed.
+        ///     <para>
+        ///         Kept for compatibility, and it fires exactly where it always did, which includes a moment that is
+        ///         not a real state: <see cref="SetForm" /> detaches the old form first and calls this with no form
+        ///         attached, then attaches the new one and calls it again. An override reacting to "no form" sees a
+        ///         state that lasts one call. New code should override <see cref="OnFormChanged" />, which fires once
+        ///         per real change with both forms in hand.
+        ///     </para>
         /// </summary>
         protected virtual void OnFormChange()
         {
             // Nothing to see here, move along...
         }
+
+        /// <summary>
+        ///     Fired once for every real change of form, after it has happened: from <see cref="SetForm" /> with
+        ///     the form replaced (null if there was none) and the new one, and from <see cref="ClearForm" /> with the
+        ///     form cleared and <c>null</c>, or the <see cref="DefaultForm" /> that took its place. Unlike
+        ///     <see cref="OnFormChange" /> it never reports the transient empty moment inside <see cref="SetForm" />,
+        ///     so an override can safely act on <paramref name="current" /> being null, including calling
+        ///     <see cref="SetForm" /> from here.
+        ///     <para>
+        ///         Not fired when the window is removed (<see cref="RemoveWindowNextTick" />), which drops its form
+        ///         without replacing it; <see cref="OnModeRemoved" /> is the hook for that.
+        ///     </para>
+        /// </summary>
+        /// <param name="previous">The form that was attached before, or null.</param>
+        /// <param name="current">The form attached now, or null.</param>
+        protected virtual void OnFormChanged(IForm previous, IForm current)
+        {
+            // Nothing to see here, move along...
+        }
+
+        /// <summary>
+        ///     The form this window shows whenever no other form is attached, or null (the default) for none, in
+        ///     which case the window shows its menu as it always has.
+        ///     <para>
+        ///         This is the supported way to replace the built-in menu with a screen of your own: the default form
+        ///         is attached when the window is created, put back after every <see cref="ClearForm" />, and is
+        ///         therefore what "back to the menu" means for the window. Opening another form from it with
+        ///         <see cref="SetForm" /> closes it (its <see cref="IForm.OnFormClosing" /> runs) like any other
+        ///         form, and clearing that one brings a fresh default form back. A window with a default form never
+        ///         shows its menu commands, since a form is always attached.
+        ///     </para>
+        ///     <para>
+        ///         Read whenever the window needs it rather than once, so it may change over the window's life; the
+        ///         new answer applies the next time no form is attached.
+        ///     </para>
+        /// </summary>
+        protected virtual Type DefaultForm => null;
+
+        /// <summary>
+        ///     The fewest columns the menu is laid out in. 1 (the default) keeps the old behaviour: one column, and
+        ///     more only once the menu is too tall for the console.
+        ///     <para>
+        ///         Return 2 (or more) to always lay the menu out in that many columns, column-major, so a long menu
+        ///         reads 1 to 10 down the left and 11 to 20 down the right even when the console is tall enough for
+        ///         one long column. The console's width still has the last word: on a console too narrow for that many
+        ///         readable columns the menu falls back to as many as fit, down to one. Columns are only as wide as
+        ///         their longest item needs, so on a wide console they sit side by side rather than spread across it.
+        ///     </para>
+        ///     <para>
+        ///         Typed numbers, Up/Down (which walk the items in numbered order) and Left/Right (which cross between
+        ///         columns, with the outer edges as walls) work on the grid on screen, whatever its shape.
+        ///     </para>
+        /// </summary>
+        protected virtual int MenuMinColumns => 1;
 
         /// <summary>
         ///     Adds a new game Windows menu selection that will be available to send as a input for this specific game
@@ -729,13 +845,34 @@ namespace WolfCurses.Window
         }
 
         /// <summary>
-        ///     Prints the number and description for every registered menu choice into the prompt buffer. A menu that
-        ///     fits the terminal is drawn one item per line exactly as it always was — the same two-space indent, or
-        ///     the <see cref="ListNavigator" /> cursor once an arrow key has summoned it. A menu too tall for the
-        ///     console is reflowed into columns by <see cref="MenuLayout" /> instead, so the input prompt beneath it
-        ///     stays on screen rather than being pushed off the bottom and clipped.
+        ///     Builds the menu body: the number and description of every registered menu choice, laid out for the
+        ///     console. Called by <see cref="OnRenderWindow" /> while the menu is showing (commands registered and no
+        ///     form attached), between <see cref="MenuHeader" /> and <see cref="MenuFooter" />. Each line, the last
+        ///     included, ends with a newline.
+        ///     <para>
+        ///         Override to draw the menu differently while keeping everything else the menu does: typed numbers,
+        ///         the arrow-key highlight and ENTER on it. Those work on the menu's own grid (see
+        ///         <see cref="MenuMinColumns" />), so an override that moves items somewhere else on screen should
+        ///         keep them in the same rows and columns, or the arrow keys will move a highlight the user cannot
+        ///         follow. To replace the menu with a screen of your own entirely, use <see cref="DefaultForm" />.
+        ///     </para>
         /// </summary>
-        private void RenderMenuCommands()
+        /// <returns>The menu text.</returns>
+        protected virtual string RenderMenu()
+        {
+            return RenderMenuCommands();
+        }
+
+        /// <summary>
+        ///     Composes the number and description for every registered menu choice. A menu that fits the terminal
+        ///     is drawn one item per line exactly as it always was: the same two-space indent, or the
+        ///     <see cref="ListNavigator" /> cursor once an arrow key has summoned it. A menu too tall for the
+        ///     console, or a window asking for columns with <see cref="MenuMinColumns" />, is laid out in columns by
+        ///     <see cref="MenuLayout" /> instead, so the input prompt beneath it stays on screen rather than being
+        ///     pushed off the bottom and clipped.
+        /// </summary>
+        /// <returns>The composed menu.</returns>
+        private string RenderMenuCommands()
         {
             var rows = new List<string>(_menuCommands.Count);
             for (var choiceIndex = 0; choiceIndex < _menuCommands.Count; choiceIndex++)
@@ -750,8 +887,27 @@ namespace WolfCurses.Window
 
             var highlightIndex = _menuNavigator.HasSelection ? _menuNavigator.Index : -1;
 
-            _menuPrompt.Append(MenuLayout.Compose(rows, highlightIndex, MenuAvailableRows(),
-                AnsiConsole.SafeWindowWidth()));
+            var width = ConsoleWidth();
+            return MenuLayout.ComposeGrid(rows, highlightIndex, MenuColumnCount(width), width);
+        }
+
+        /// <summary>
+        ///     How many columns the menu is laid out in on a console <paramref name="width" /> wide. The one place
+        ///     the answer is worked out, because the renderer and <see cref="StepMenuColumn" /> both need it and
+        ///     must agree: an arrow key stepping through a grid of a different shape from the one on screen would
+        ///     move the highlight somewhere the user cannot see it go.
+        /// </summary>
+        /// <param name="width">The console width, read once by the caller so both uses see the same value.</param>
+        /// <returns>The column count, at least one.</returns>
+        private int MenuColumnCount(int width)
+        {
+            return MenuLayout.ComputeColumnCount(_menuCommands.Count, MenuAvailableRows(), width, MenuMinColumns);
+        }
+
+        /// <summary>The console width, through the simulation so a test can set it.</summary>
+        private int ConsoleWidth()
+        {
+            return _simUnit?.ConsoleWidth() ?? AnsiConsole.SafeWindowWidth();
         }
 
         /// <summary>
@@ -770,7 +926,8 @@ namespace WolfCurses.Window
         private int MenuAvailableRows()
         {
             var reserved = 5 + LineCount(MenuHeader) + LineCount(MenuFooter);
-            return Math.Max(1, AnsiConsole.SafeWindowHeight() - reserved);
+            var height = _simUnit?.ConsoleHeight() ?? AnsiConsole.SafeWindowHeight();
+            return Math.Max(1, height - reserved);
         }
 
         /// <summary>The number of newline-separated lines a header or footer occupies, zero for null or empty.</summary>

@@ -281,14 +281,25 @@ namespace WolfCurses.Tests.Controls
         }
 
         [Fact]
-        public void Choose_WhenAlreadyOpen_ThrowsInsteadOfDroppingTheFirstCallback()
+        public void Choose_WhenAlreadyOpen_WaitsForTheFirstInsteadOfThrowing()
         {
             var app = new ControlsHostApp();
-            SelectList.Choose(app, "First", _colors, _ => { });
+            int? first = null;
+            int? second = null;
+            SelectList.Choose(app, "First", _colors, i => first = i);
             app.OnTick(false);
 
-            // A second open while the first is still showing must throw, not silently reconfigure the window.
-            Assert.Throws<InvalidOperationException>(() => SelectList.Choose(app, "Second", _colors, _ => { }));
+            // A second open while the first is still showing used to throw. It now waits its turn, and must not
+            // reconfigure the window showing: answering the first still runs the first callback.
+            SelectList.Choose(app, "Second", _colors, i => second = i);
+            Send(app, "2");
+            Assert.Equal(1, first);
+            Assert.Null(second);
+
+            app.PumpInput();
+            Assert.Contains("Second", app.SceneGraph.ScreenBuffer);
+            Send(app, "3");
+            Assert.Equal(2, second);
 
             app.Destroy();
         }

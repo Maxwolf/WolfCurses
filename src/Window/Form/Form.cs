@@ -185,11 +185,6 @@ namespace WolfCurses.Window.Form
         }
 
         /// <summary>
-        ///     Fired when a mouse button goes down while this form is showing, if the host asked for the mouse at all
-        ///     with <see cref="Graphics.AnsiConsole.EnableMouse" />. Does nothing unless overridden.
-        /// </summary>
-        /// <param name="mouse">Where the press landed and which button it was.</param>
-        /// <summary>
         ///     Fired for every mouse event: a press, a release, or a move. The default hands a press to
         ///     <see cref="OnMousePressed(MouseEvent)" /> and ignores the rest, so a form written before motion
         ///     existed behaves exactly as it did.
@@ -205,7 +200,11 @@ namespace WolfCurses.Window.Form
                 OnMousePressed(mouse);
         }
 
-        /// <inheritdoc cref="IForm.OnMousePressed" />
+        /// <summary>
+        ///     Fired when a mouse button goes down while this form is showing, if the host asked for the mouse at all
+        ///     with <see cref="Graphics.AnsiConsole.EnableMouse" />. Does nothing unless overridden.
+        /// </summary>
+        /// <param name="mouse">Where the press landed and which button it was.</param>
         public virtual void OnMousePressed(MouseEvent mouse)
         {
         }
@@ -337,20 +336,6 @@ namespace WolfCurses.Window.Form
         }
 
         /// <summary>
-        ///     Called when the simulation is ticked by underlying operating system, game engine, or potato. Each of these system
-        ///     ticks is called at unpredictable rates, however if not a system tick that means the simulation has processed enough
-        ///     of them to fire off event for fixed interval that is set in the core simulation by constant in milliseconds.
-        /// </summary>
-        /// <remarks>Default is one second or 1000ms.</remarks>
-        /// <param name="systemTick">
-        ///     TRUE if ticked unpredictably by underlying operating system, game engine, or potato. FALSE if
-        ///     pulsed by game simulation at fixed interval.
-        /// </param>
-        /// <param name="skipDay">
-        ///     Determines if the simulation has force ticked without advancing time or down the trail. Used by
-        ///     special events that want to simulate passage of time without actually any actual time moving by.
-        /// </param>
-        /// <summary>
         ///     Fired once, as this form is being detached: cleared, replaced, or its window removed.
         ///     <para>
         ///         <b>Where anything the form set up gets given back.</b> A form that started a thread, opened a
@@ -367,6 +352,20 @@ namespace WolfCurses.Window.Form
         {
         }
 
+        /// <summary>
+        ///     Called when the simulation is ticked by underlying operating system, game engine, or potato. Each of these system
+        ///     ticks is called at unpredictable rates, however if not a system tick that means the simulation has processed enough
+        ///     of them to fire off event for fixed interval that is set in the core simulation by constant in milliseconds.
+        /// </summary>
+        /// <remarks>Default is one second or 1000ms.</remarks>
+        /// <param name="systemTick">
+        ///     TRUE if ticked unpredictably by underlying operating system, game engine, or potato. FALSE if
+        ///     pulsed by game simulation at fixed interval.
+        /// </param>
+        /// <param name="skipDay">
+        ///     Determines if the simulation has force ticked without advancing time or down the trail. Used by
+        ///     special events that want to simulate passage of time without actually any actual time moving by.
+        /// </param>
         public virtual void OnTick(bool systemTick, bool skipDay)
         {
             // Nothing to see here, move along...

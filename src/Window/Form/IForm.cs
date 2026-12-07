@@ -50,7 +50,7 @@ namespace WolfCurses.Window.Form
         ///     those kinds existed behaves exactly as it did.
         ///     <para>
         ///         <b>A PRESS DOES NOT ARRIVE HERE, and assuming it does is the mistake this paragraph exists to
-        ///         stop.</b> <see cref="Window.OnMouseEvent" /> hands a press to <see cref="OnMousePressed" /> and
+        ///         stop.</b> <see cref="IWindow.OnMouseEvent" /> hands a press to <see cref="OnMousePressed" /> and
         ///         returns, so that stays the single routing point for presses and every form written before the
         ///         other kinds existed keeps working untouched. What it means for a new form is that a click handler
         ///         written in here <i>compiles, is never called, and silently does nothing</i> - which for anything

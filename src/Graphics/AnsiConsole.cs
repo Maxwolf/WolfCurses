@@ -30,7 +30,7 @@ namespace WolfCurses.Graphics
         private static AnsiColorModeEnum? _colorMode;
 
         /// <summary>
-        ///     What <see cref="Enable" /> answered the first time <see cref="SupportsPictures" /> asked it, kept
+        ///     What <see cref="Enable" /> answered the first time <see cref="SupportsPictures()" /> asked it, kept
         ///     because it cannot change either; null until first asked.
         /// </summary>
         private static bool? _vtReady;
@@ -227,7 +227,7 @@ namespace WolfCurses.Graphics
         ///         This asks the terminal nothing — it only reads environment variables — so it cannot hang, cannot
         ///         consume a keystroke, and is safe to call at any time from anywhere. The trade is accuracy: it is
         ///         deliberately biased towards <see cref="AnsiGraphicsProtocolEnum.None" />, because being wrong the
-        ///         other way prints raw escape sequences on screen as garbage, while <see cref="None" /> merely means a
+        ///         other way prints raw escape sequences on screen as garbage, while <see cref="AnsiGraphicsProtocolEnum.None" /> merely means a
         ///         picture is drawn out of characters instead of pixels. Two common terminals cannot be settled this
         ///         way at all — xterm only has sixel when built and started for it, and Windows Terminal publishes no
         ///         version to say whether it is 1.22 or later — so both are reported as

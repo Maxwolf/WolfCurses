@@ -461,7 +461,7 @@ namespace WolfCurses.Core
         }
 
         /// <summary>
-        ///     One console input record. <see cref="StructLayout" /> is explicit because the payload is a union in C
+        ///     One console input record. <see cref="System.Runtime.InteropServices.StructLayoutAttribute" /> is explicit because the payload is a union in C
         ///     and the two record kinds are read through the same sixteen bytes; laying it out sequentially would
         ///     read mouse coordinates out of a key record's flags and never crash while doing it.
         /// </summary>

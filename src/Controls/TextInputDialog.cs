@@ -9,7 +9,7 @@ namespace WolfCurses.Controls
     ///     A ready-made modal text prompt. Call <see cref="Prompt" /> to ask the user for a line of text, optionally
     ///     pre-filled with a default, hidden for passwords, and/or validated. The dialog pushes itself on top of the
     ///     current screen and closes itself when the user submits a valid value or cancels (by submitting a blank
-    ///     line).
+    ///     line, or with ESC).
     /// </summary>
     /// <remarks>
     ///     The prompt is a window shipped in the library, so the default
@@ -24,7 +24,7 @@ namespace WolfCurses.Controls
         /// <param name="simulation">The running simulation (available as <c>SimUnit</c> inside a window).</param>
         /// <param name="message">The prompt shown to the user.</param>
         /// <param name="onSubmit">Called with the entered value. Required.</param>
-        /// <param name="onCancelled">Optional; called if the user submits a blank line.</param>
+        /// <param name="onCancelled">Optional; called if the user submits a blank line or presses ESC.</param>
         /// <param name="defaultValue">Optional; pre-fills the editable input line.</param>
         /// <param name="masked">When true, typed characters are echoed as asterisks (password entry).</param>
         /// <param name="validator">Optional; returns an error message to reject a value (keeping the dialog open) or null to accept it.</param>
@@ -42,11 +42,21 @@ namespace WolfCurses.Controls
                     "To use TextInputDialog, include typeof(WolfCurses.Controls.TextInputWindow) in your " +
                     "SimulationApp.AllowedWindows override.");
 
+            // A prompt asked for while another dialog is showing waits its turn rather than throwing; see
+            // WolfCurses.Core.DialogQueue for the rules.
+            simulation.Dialogs.Open(() =>
+                OpenNow(simulation, message, onSubmit, onCancelled, defaultValue, masked, validator));
+        }
+
+        /// <summary>The second half of Prompt, run once the dialog queue says the way is clear.</summary>
+        private static void OpenNow(SimulationApp simulation, string message, Action<string> onSubmit,
+            Action onCancelled, string defaultValue, bool masked, Func<string, string> validator)
+        {
             simulation.WindowManager.Add(typeof (TextInputWindow));
 
-            // Add re-activates an existing window of this type, so a second open while one is already showing
-            // (Initialized) or mid-close (ShouldRemoveMode) must throw rather than silently reconfigure it and drop
-            // the first caller's callback.
+            // Add re-activates an existing window of this type. The dialog queue never opens one while a prompt is
+            // showing, so reaching the throw below is a broken invariant; it still fails loudly rather than
+            // silently reconfiguring the window and dropping the first caller's callback.
             var focused = simulation.WindowManager.FocusedWindow;
             if (focused is not TextInputWindow window || window.ShouldRemoveMode ||
                 focused.UserData is not TextInputData data || data.Initialized)

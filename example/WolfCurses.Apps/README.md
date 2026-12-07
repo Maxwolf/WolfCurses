@@ -179,4 +179,4 @@ Pick a film and watch it in the terminal, with the sound playing. It works over 
 
 **ESC backs out of any application to the menu**, done as a single `OfficeWindow.OnKeyPressed` override rather than in each application, exactly as the other two examples do it.
 
-An application with something nested open gets first refusal, through a small `IHandlesEscape` interface, so pressing ESC with a menu down shuts the menu rather than dropping you out of the editor. The library ships no ESC handling of its own on purpose; this is the five lines of the pattern it declined to make everyone's business.
+An application with something nested open gets first refusal, through a small `IHandlesEscape` interface, so pressing ESC with a menu down shuts the menu rather than dropping you out of the editor. Apart from its own dialogs, which back out on ESC, the library leaves what ESC means to the application on purpose; this is the five lines of the pattern it declined to make everyone's business.

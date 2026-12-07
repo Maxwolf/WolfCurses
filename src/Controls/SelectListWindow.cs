@@ -12,7 +12,7 @@ namespace WolfCurses.Controls
     ///     rather than adding it directly. The default <see cref="SimulationApp.AllowedWindows" /> discovers it
     ///     automatically; an app that overrides <c>AllowedWindows</c> must include it in the list.
     /// </summary>
-    public sealed class SelectListWindow : Window<SelectListCommandsEnum, SelectListData>
+    public sealed class SelectListWindow : Window<SelectListCommandsEnum, SelectListData>, IModalDialog
     {
         /// <summary>Initializes a new instance of the <see cref="SelectListWindow" /> class.</summary>
         /// <param name="simUnit">Core simulation which is controlling the window.</param>

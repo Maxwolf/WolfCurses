@@ -66,6 +66,18 @@ namespace WolfCurses
         private bool _firstTickInProgress;
 
         /// <summary>
+        ///     Work handed to the tick thread by <see cref="Post" />, oldest first. Locked on itself, because filling it
+        ///     from other threads is the entire point of it.
+        /// </summary>
+        private readonly Queue<Action> _posted = new();
+
+        /// <summary>
+        ///     Built-in dialogs asked for while another was showing, waiting their turn (see
+        ///     <see cref="DialogQueue" /> for the rules). Tick thread only, like every dialog call.
+        /// </summary>
+        private readonly DialogQueue _dialogQueue;
+
+        /// <summary>
         ///     Initializes a new instance of the <see cref="T:TrailGame.SimulationApp" /> class, seeding the shared
         ///     <see cref="Randomizer" /> from the wall clock.
         /// </summary>
@@ -112,6 +124,147 @@ namespace WolfCurses
 
             // Input manager needs event hook for knowing when buffer is sent.
             InputManager = new InputManager(this);
+
+            _dialogQueue = new DialogQueue(this);
+        }
+
+        /// <summary>
+        ///     Whether ESC backs out of the built-in dialogs (<see cref="Controls.MessageBox" />,
+        ///     <see cref="Controls.SelectList" />, <see cref="Controls.TextInputDialog" /> and
+        ///     <see cref="Controls.FileDialog" />). True by default, because ESC is what everyone presses to get out of
+        ///     a dialog and a dialog that ignores it feels broken.
+        ///     <para>
+        ///         ESC takes each dialog's existing way out and fires the same callback that way fires: a text prompt
+        ///         and a pick list cancel (exactly a blank ENTER and a typed <c>C</c>), a file dialog cancels, and a
+        ///         message box gives its "negative" answer: <c>No</c> on a yes/no box, <c>Cancel</c> on a
+        ///         yes/no/cancel box, and <c>Ok</c> (plain dismissal) on an OK box.
+        ///     </para>
+        ///     <para>
+        ///         Set it false when the application has its own use for ESC while a dialog is up; the dialogs then
+        ///         ignore the key, as they always did before this existed.
+        ///     </para>
+        /// </summary>
+        public bool EscapeCancelsDialogs { get; set; } = true;
+
+        /// <summary>
+        ///     Whether each frame starts with the debug status: the activity spinner and the focused window and form
+        ///     names, as in <c>[ | ] - Window(1): MainWindow(MainMenuForm) - </c>. True by default, so existing
+        ///     applications render exactly as before.
+        ///     <para>
+        ///         Handy while developing and noise in a finished program, where it also shares the first line with
+        ///         <see cref="OnPreRender" />'s text. Set false and the frame starts with <see cref="OnPreRender" />
+        ///         instead. <see cref="KeepTickSpinner" /> brings back just the spinner.
+        ///     </para>
+        /// </summary>
+        public bool ShowDebugStatus { get; set; } = true;
+
+        /// <summary>
+        ///     With <see cref="ShowDebugStatus" /> off, keeps the activity spinner (<c>[ | ] </c>) at the start of
+        ///     each frame while still dropping the window and form names. False by default. The spinner is the one
+        ///     part of the status that means something to a user: it is how a frame that is not changing says
+        ///     "still running" rather than "frozen". Ignored while <see cref="ShowDebugStatus" /> is on, since the
+        ///     full status already includes the spinner.
+        /// </summary>
+        public bool KeepTickSpinner { get; set; }
+
+        /// <summary>
+        ///     Where the window and scene graph read the console size instead of the real console. Test seam, set
+        ///     per simulation rather than globally so tests running in parallel cannot see each other's sizes. Null
+        ///     (always, outside tests) means <see cref="AnsiConsole.SafeWindowWidth()" /> and
+        ///     <see cref="AnsiConsole.SafeWindowHeight()" />.
+        /// </summary>
+        internal Func<(int Width, int Height)> ConsoleSizeSource { get; set; }
+
+        /// <summary>The console width layout should use: the test seam when installed, otherwise the real console.</summary>
+        /// <returns>Columns, at least one.</returns>
+        internal int ConsoleWidth()
+        {
+            var source = ConsoleSizeSource;
+            return source != null ? Math.Max(1, source().Width) : AnsiConsole.SafeWindowWidth();
+        }
+
+        /// <summary>The console height layout should use: the test seam when installed, otherwise the real console.</summary>
+        /// <returns>Rows, at least one.</returns>
+        internal int ConsoleHeight()
+        {
+            var source = ConsoleSizeSource;
+            return source != null ? Math.Max(1, source().Height) : AnsiConsole.SafeWindowHeight();
+        }
+
+        /// <summary>The built-in dialogs waiting to open, for the controls' Show methods.</summary>
+        internal DialogQueue Dialogs => _dialogQueue;
+
+        /// <summary>
+        ///     Runs <paramref name="action" /> on the tick thread at the next safe moment. Safe to call from any
+        ///     thread; this is the supported way for background work (a network call, a file read) to get back to
+        ///     the user interface, which, like the rest of the simulation, is only ever touched from the thread
+        ///     calling <see cref="OnTick" />.
+        ///     <para>
+        ///         Posted actions run at the start of a tick, before input is dispatched and the frame is rendered,
+        ///         in the order they were posted (so one thread's posts run in the order that thread made them).
+        ///         Draining pauses while the focused window is pending removal, so an action never finds a window
+        ///         half closed; it resumes the tick after the window is gone. An action that posts another gets it run
+        ///         on a later tick rather than in the same pass, so a self-reposting action cannot stall a tick.
+        ///     </para>
+        ///     <para>
+        ///         Opening a built-in dialog from a posted action just works: a dialog asked for while another is
+        ///         showing waits its turn (see <see cref="Controls.MessageBox" />). An exception thrown by an action is
+        ///         not caught here; it leaves <see cref="OnTick" /> like any other exception from tick code, and the
+        ///         actions behind it stay queued for the next tick. Actions posted after <see cref="Destroy" /> are
+        ///         dropped, as are any still waiting when it runs.
+        ///     </para>
+        /// </summary>
+        /// <param name="action">The work to run on the tick thread.</param>
+        public void Post(Action action)
+        {
+            if (action == null)
+                throw new ArgumentNullException(nameof(action));
+
+            lock (_posted)
+            {
+                if (IsClosing)
+                    return;
+
+                _posted.Enqueue(action);
+            }
+        }
+
+        /// <summary>
+        ///     Runs the actions that were waiting when the tick began, stopping early if one of them leaves the
+        ///     focused window pending removal (or destroys the simulation). The snapshot count is what keeps an
+        ///     action that posts another from running forever inside one tick.
+        /// </summary>
+        private void RunPostedActions()
+        {
+            int waiting;
+            lock (_posted)
+                waiting = _posted.Count;
+
+            for (var i = 0; i < waiting; i++)
+            {
+                if (IsClosing || WindowManager?.HasPendingRemovals == true)
+                    return;
+
+                Action next;
+                lock (_posted)
+                {
+                    if (_posted.Count == 0)
+                        return;
+                    next = _posted.Dequeue();
+                }
+
+                next();
+            }
+        }
+
+        /// <summary>Whether <see cref="Post" /> has work waiting.</summary>
+        private bool HasPostedActions
+        {
+            get
+            {
+                lock (_posted)
+                    return _posted.Count > 0;
+            }
         }
 
         /// <summary>
@@ -209,6 +362,13 @@ namespace WolfCurses
             if (IsClosing)
                 return;
 
+            // Work handed over from other threads, then any dialog that was waiting for the screen to clear. Both
+            // ahead of input and rendering, so what they change is acted on and drawn in this same tick.
+            RunPostedActions();
+            if (IsClosing)
+                return;
+            _dialogQueue.OpenNextIfClear();
+
             // Sends commands if queue has any.
             InputManager?.OnTick(systemTick, skipDay);
 
@@ -302,7 +462,10 @@ namespace WolfCurses
                 // Judged before the tick: when nothing was pending going in, this tick's render shows the settled
                 // state and the pump is done. When something was pending, this tick works it off and the next pass
                 // re-judges.
-                var settled = (InputManager?.IsIdle ?? true) && WindowManager?.HasPendingRemovals != true;
+                // Posted work and a dialog able to open count as pending too; a dialog waiting behind one that is
+                // still showing does not, since only the user answering can move it.
+                var settled = (InputManager?.IsIdle ?? true) && WindowManager?.HasPendingRemovals != true &&
+                              !HasPostedActions && !_dialogQueue.CanOpenNext;
 
                 OnTick(false);
 
@@ -330,8 +493,15 @@ namespace WolfCurses
             if (IsClosing)
                 return;
 
-            // Set flag that we are closing now so we can ignore ticks during shutdown.
-            IsClosing = true;
+            // Set flag that we are closing now so we can ignore ticks during shutdown. Under the post lock, so a
+            // Post racing this either lands before the queue is emptied below or sees the flag and drops itself.
+            lock (_posted)
+            {
+                IsClosing = true;
+                _posted.Clear();
+            }
+
+            _dialogQueue.Clear();
 
             // Allows game simulation above us to cleanup any data structures it cares about.
             OnPreDestroy();
@@ -377,7 +547,10 @@ namespace WolfCurses
             if (!_firstTickInProgress)
                 TotalSecondsTicked = 0;
 
-            // Resets the window manager and clears out all windows and forms from previous session.
+            // Resets the window manager and clears out all windows and forms from previous session. Dialogs still
+            // waiting to open belong to that session too, so they go with it. Posted actions are kept: they are the
+            // application's own work coming back from other threads, not screens of the old session.
+            _dialogQueue.Clear();
             WindowManager.Clear();
 
             // Clears the input buffer and any queued commands left over from last play session.

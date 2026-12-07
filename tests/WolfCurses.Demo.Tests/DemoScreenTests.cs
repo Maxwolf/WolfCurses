@@ -153,6 +153,53 @@ namespace WolfCurses.Demo.Tests
         }
 
         [Fact]
+        public void TheGaugeGalleryPagesThroughEveryFamilyInEveryView()
+        {
+            using var app = new DrivenDemoApp();
+            app.DismissSplash();
+            app.ChooseMenuItem((int) DemoCommandsEnum.GaugeGallery);
+
+            // Each page names its family, and its text view carries the captions of the gauges on it.
+            string[] titles = {"Dials", "Arcs", "Linear", "LED"};
+            string[] captions = {"VOLTS", "DONUT", "TRIM", "SHIFT"};
+            for (var page = 0; page < titles.Length; page++)
+            {
+                Assert.Contains($"{page + 1}/4: {titles[page]}", app.Screen, StringComparison.Ordinal);
+                Assert.Contains(captions[page], app.Screen, StringComparison.Ordinal);
+
+                // The same page as a picture, then back to text.
+                app.Press(ConsoleKey.Tab);
+                Assert.Contains("pixels:", app.Screen, StringComparison.Ordinal);
+                Assert.DoesNotContain(captions[page], app.Screen, StringComparison.Ordinal);
+                app.Press(ConsoleKey.Tab);
+                app.Press(ConsoleKey.Tab);
+                Assert.Contains("text |", app.Screen, StringComparison.Ordinal);
+
+                app.Press(ConsoleKey.RightArrow);
+            }
+
+            // RIGHT from the last page wraps to the first, LEFT from the first wraps to the last.
+            Assert.Contains("1/4: Dials", app.Screen, StringComparison.Ordinal);
+            app.Press(ConsoleKey.LeftArrow);
+            Assert.Contains("4/4: LED", app.Screen, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void TheGaugeGalleryAnimatesOffTheTick()
+        {
+            using var app = new DrivenDemoApp();
+            app.DismissSplash();
+            app.ChooseMenuItem((int) DemoCommandsEnum.GaugeGallery);
+            app.Press(ConsoleKey.LeftArrow);
+            var first = app.Screen;
+
+            System.Threading.Thread.Sleep(120);
+            app.Tick(6);
+
+            Assert.NotEqual(first, app.Screen);
+        }
+
+        [Fact]
         public void AnImageDemoDrawsSomethingRatherThanTheErrorCheckerboard()
         {
             using var app = new DrivenDemoApp();

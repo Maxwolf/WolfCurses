@@ -95,7 +95,13 @@ namespace WolfCurses.Window.Control
         /// <summary>Numeric format (invariant culture) for the digital readout.</summary>
         public string ValueFormat { get; set; } = "0";
 
-        /// <summary>A caption such as <c>km/h</c> or <c>RPM x1000</c>. Null or empty draws none.</summary>
+        /// <summary>
+        ///     A caption such as <c>km/h</c> or <c>RPM x1000</c>. Null or empty draws none. Any text is safe: in the
+        ///     text rendering a control character is drawn as its Unicode picture rather than obeyed, a wide character
+        ///     (CJK, most emoji) takes the two columns a terminal gives it, and combining marks are composed, so the
+        ///     gauge stays a fixed rectangle. The same goes for literal text in <see cref="ValueFormat" /> and
+        ///     <see cref="ScaleFormat" />. The pixel font draws only the characters it has.
+        /// </summary>
         public string Label { get; set; }
 
         /// <summary>Whether to print numbers against the major ticks.</summary>
@@ -105,8 +111,9 @@ namespace WolfCurses.Window.Control
         public bool ShowReadout { get; set; } = true;
 
         /// <summary>
-        ///     Coloured stretches of the scale, such as a red line or a green band. Painted on the scale, and an
-        ///     indicator inside one takes its colour unless <see cref="Ramp" /> is set. When zones overlap, the one
+        ///     Coloured stretches of the scale, such as a red line or a green band. A dial or linear gauge paints them
+        ///     along its scale; on every gauge an indicator inside one takes its colour unless <see cref="Ramp" /> is
+        ///     set. A bound may be infinite, meaning "from here to that end of the scale". When zones overlap, the one
         ///     added last is drawn on top.
         /// </summary>
         public IList<GaugeZone> Zones { get; } = new List<GaugeZone>();
@@ -211,6 +218,23 @@ namespace WolfCurses.Window.Control
             return GaugeGeometry.Fraction(value, Minimum, Maximum);
         }
 
+        /// <summary>
+        ///     Where a zone's bound sits on this gauge's scale, 0 to 1. Unlike <see cref="FractionOf" />, an infinite
+        ///     bound is the end of the scale it points at rather than no reading, so a zone of 80 to infinity paints
+        ///     from 80 to the top. Null for NaN, which bounds nothing.
+        /// </summary>
+        internal double? ZoneFraction(double bound)
+        {
+            if (double.IsNaN(bound))
+                return null;
+            if (double.IsPositiveInfinity(bound))
+                return Maximum > Minimum ? 1d : 0d;
+            if (double.IsNegativeInfinity(bound))
+                return 0d;
+
+            return FractionOf(bound);
+        }
+
         /// <summary>This gauge's ticks.</summary>
         internal List<GaugeTick> Ticks()
         {
@@ -229,10 +253,58 @@ namespace WolfCurses.Window.Control
         ///     The widest the readout can be across the scale, so a layout reserving room for it does not move as the
         ///     value changes.
         /// </summary>
+        /// <remarks>
+        ///     The ends of the scale are not enough on their own: with a format such as <c>0.##</c> the ends of a 0
+        ///     to 1.5 scale print as one and three characters while 1.25 prints as four. So each end is also tried
+        ///     with every optional decimal place filled.
+        /// </remarks>
         internal int ReadoutWidth()
         {
-            return Math.Max(NoReading.Length,
-                Math.Max(ReadoutText(Minimum).Length, ReadoutText(Maximum).Length));
+            var widest = NoReading.Length;
+            foreach (var end in new[] {Minimum, Maximum})
+            {
+                widest = Math.Max(widest, ReadoutCells(end).Length);
+                var whole = Math.Truncate(end);
+                var filled = whole + (end < 0d ? -0.4444444444d : 0.4444444444d);
+                widest = Math.Max(widest, ReadoutCells(filled).Length);
+            }
+
+            return widest;
+        }
+
+        /// <summary>
+        ///     The readout for a value in a slot of fixed width: the readout itself when it fits, otherwise a row of
+        ///     <c>#</c> the width of the slot. Clipping would be worse than useless here, because a clipped number is
+        ///     a different, believable number: 1234567 cut to three columns reads as 123.
+        /// </summary>
+        /// <param name="value">The reading.</param>
+        /// <param name="width">The columns available.</param>
+        internal string FitReadout(double value, int width)
+        {
+            var readout = ReadoutCells(value);
+            return readout.Length <= width ? readout : new string('#', Math.Max(0, width));
+        }
+
+        /// <summary>The readout as text-mode cells (see <see cref="TerminalCells" />), one per terminal column.</summary>
+        internal string ReadoutCells(double value)
+        {
+            return TerminalCells.From(ReadoutText(value));
+        }
+
+        /// <summary>A scale number as text-mode cells, for a format that writes literal text around it.</summary>
+        internal string ScaleCells(double value)
+        {
+            return TerminalCells.From(ScaleText(value));
+        }
+
+        /// <summary>
+        ///     <see cref="Label" /> as text-mode cells: control characters drawn as their pictures, wide characters
+        ///     given two cells, zero-width ones folded in, so a caption can hold anything and the gauge stays the
+        ///     rectangle it says it is.
+        /// </summary>
+        internal string CaptionCells()
+        {
+            return TerminalCells.From(Label);
         }
 
         /// <summary>A scale number.</summary>

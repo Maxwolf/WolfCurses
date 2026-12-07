@@ -11,7 +11,7 @@ namespace WolfCurses.Controls
     ///     <see cref="SimulationApp.AllowedWindows" /> discovers it automatically; an app that overrides
     ///     <c>AllowedWindows</c> must include it in the list.
     /// </summary>
-    public sealed class MessageBoxWindow : Window<MessageBoxCommandsEnum, MessageBoxData>
+    public sealed class MessageBoxWindow : Window<MessageBoxCommandsEnum, MessageBoxData>, IModalDialog
     {
         /// <summary>Initializes a new instance of the <see cref="MessageBoxWindow" /> class.</summary>
         /// <param name="simUnit">Core simulation which is controlling the window.</param>

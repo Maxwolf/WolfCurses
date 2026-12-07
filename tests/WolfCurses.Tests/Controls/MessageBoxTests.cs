@@ -115,18 +115,30 @@ namespace WolfCurses.Tests.Controls
         }
 
         [Fact]
-        public void Show_WhenAlreadyOpen_ThrowsInsteadOfDroppingTheFirstCallback()
+        public void Show_WhenAlreadyOpen_WaitsForTheFirstInsteadOfThrowing()
         {
+            // This used to throw. It now queues: the first dialog is untouched (answering it still runs the first
+            // callback) and the second opens by itself once the first has gone.
             var app = new ControlsHostApp();
             var first = false;
+            var second = false;
             MessageBox.Show(app, "First?", () => first = true);
             app.OnTick(false);
 
-            Assert.Throws<InvalidOperationException>(() => MessageBox.Show(app, "Second?", () => { }));
+            MessageBox.Show(app, "Second?", () => second = true);
+            app.OnTick(false);
+            Assert.Contains("First?", app.SceneGraph.ScreenBuffer);
+            Assert.DoesNotContain("Second?", app.SceneGraph.ScreenBuffer);
 
-            // The first dialog is untouched: answering it still runs the first callback.
             Send(app, string.Empty);
             Assert.True(first);
+            Assert.False(second);
+
+            app.PumpInput();
+            Assert.Contains("Second?", app.SceneGraph.ScreenBuffer);
+
+            Send(app, string.Empty);
+            Assert.True(second);
 
             app.Destroy();
         }

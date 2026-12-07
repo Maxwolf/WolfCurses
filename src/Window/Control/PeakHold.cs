@@ -51,13 +51,21 @@ namespace WolfCurses.Window.Control
 
             // Only the part of this step that lies beyond the hold time counts toward the fall, so a step that crosses
             // the end of the hold falls by exactly what it should and not by the whole step.
+            // Saturating, so a peak held for longer than TimeSpan can count does not overflow; time never runs
+            // backwards.
             var before = _held;
-            _held += elapsed;
+            if (elapsed > TimeSpan.Zero)
+                _held = elapsed > TimeSpan.MaxValue - _held ? TimeSpan.MaxValue : _held + elapsed;
             var falling = _held - (before > HoldTime ? before : HoldTime);
             if (falling > TimeSpan.Zero)
             {
-                var fallen = Value - Math.Max(0d, FallPerSecond) * falling.TotalSeconds;
-                Value = reading ? Math.Max(sample, fallen) : fallen;
+                // A rate that is not a number does not fall; one that is negative does not rise.
+                var rate = double.IsNaN(FallPerSecond) ? 0d : Math.Max(0d, FallPerSecond);
+                var fallen = Value - rate * falling.TotalSeconds;
+                if (double.IsNaN(fallen) || double.IsNegativeInfinity(fallen))
+                    Value = reading ? sample : double.NaN;
+                else
+                    Value = reading ? Math.Max(sample, fallen) : fallen;
             }
 
             return Value;

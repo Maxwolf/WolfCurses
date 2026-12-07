@@ -13,8 +13,9 @@ namespace WolfCurses.Apps
     ///     </para>
     ///     <para>
     ///         So the window asks first and leaves only when the answer is no. Deliberately an interface in this
-    ///         application rather than anything in the library: the library ships no ESC handling at all, on purpose,
-    ///         and this is five lines of the pattern it declined to make everyone's business.
+    ///         application rather than anything in the library: the library's only ESC handling is in its own
+    ///         dialogs, which back out on it, and what ESC means on an application's screen is left to the
+    ///         application on purpose. This is five lines of the pattern it declined to make everyone's business.
     ///     </para>
     /// </summary>
     internal interface IHandlesEscape

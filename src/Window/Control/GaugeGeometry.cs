@@ -12,6 +12,9 @@ namespace WolfCurses.Window.Control
     /// </summary>
     internal static class GaugeGeometry
     {
+        /// <summary>The most intervals a scale is divided into, minor ticks included.</summary>
+        internal const int MaxTicks = 10000;
+
         /// <summary>Whether a value is a reading at all, as opposed to NaN or an infinity.</summary>
         /// <param name="value">The value.</param>
         /// <returns>True when finite.</returns>
@@ -38,6 +41,10 @@ namespace WolfCurses.Window.Control
             if (!(range > 0d))
                 return 0d;
 
+            // A scale spanning most of double's range has a width that overflows; halving everything keeps it finite.
+            if (double.IsInfinity(range))
+                return Math.Clamp((value / 2d - minimum / 2d) / (maximum / 2d - minimum / 2d), 0d, 1d);
+
             return Math.Clamp((value - minimum) / range, 0d, 1d);
         }
 
@@ -48,7 +55,19 @@ namespace WolfCurses.Window.Control
         /// <returns>The value.</returns>
         internal static double ValueAt(double fraction, double minimum, double maximum)
         {
-            return minimum + (maximum - minimum) * fraction;
+            // Exact at both ends, and blended rather than offset so a range as wide as double allows does not
+            // overflow on the way.
+            if (fraction <= 0d)
+                return minimum;
+            if (fraction >= 1d)
+                return maximum;
+
+            var value = minimum * (1d - fraction) + maximum * fraction;
+
+            // A value that should be zero comes out as a rounding error either side of it, which a format prints as
+            // "-0". Anything that close to zero, relative to the scale, is zero.
+            var scale = Math.Max(Math.Abs(minimum), Math.Abs(maximum));
+            return Math.Abs(value) <= scale * 1e-12 ? 0d : value;
         }
 
         /// <summary>
@@ -92,8 +111,15 @@ namespace WolfCurses.Window.Control
             if (majorIntervals <= 0)
                 return ticks;
 
+            // More ticks than this cannot be told apart at any size a terminal draws, so past it the minor ticks go,
+            // and then the majors are capped. Counted in long so a large product cannot wrap to a small one.
             var minor = Math.Max(0, minorPerMajor);
-            var steps = majorIntervals * (minor + 1);
+            var majors = majorIntervals;
+            if ((long) majors * (minor + 1L) > MaxTicks)
+                minor = 0;
+            majors = Math.Min(majors, MaxTicks);
+
+            var steps = majors * (minor + 1);
             for (var i = 0; i <= steps; i++)
             {
                 var fraction = (double) i / steps;

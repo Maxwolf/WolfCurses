@@ -69,6 +69,14 @@ namespace WolfCurses.Controls
             if (data == null || !data.Initialized)
                 return;
 
+            // ESC cancels, exactly the typed C, and takes any half-typed command with it.
+            if (key == ConsoleKey.Escape && DialogKeys.EscapeCancels(SimUnit))
+            {
+                SimUnit?.InputManager?.ClearBuffer();
+                Cancel(data);
+                return;
+            }
+
             SyncHighlight(data);
             if (_navigator.HandleKey(key) && _navigator.HasSelection)
             {
@@ -136,7 +144,7 @@ namespace WolfCurses.Controls
                 help.Append("[N]ext  [P]rev  ");
             if (data.Mode == FileDialogModeEnum.SelectFolder && data.CurrentDirectory != null)
                 help.Append("[S]elect this folder  ");
-            help.Append("[C]ancel");
+            help.Append(DialogKeys.EscapeCancels(SimUnit) ? "[C]ancel" + DialogKeys.EscapeSuffix : "[C]ancel");
             sb.Append(help);
 
             return sb.ToString();

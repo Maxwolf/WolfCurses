@@ -66,23 +66,24 @@ namespace WolfCurses.Window.Control
         /// <returns>The rows of the bar joined with <see cref="Environment.NewLine" />, with no trailing newline.</returns>
         public string Render(double value, double? peak)
         {
+            var caption = CaptionCells();
             Validate();
 
             var count = SegmentCount;
-            var hasLabel = !string.IsNullOrEmpty(Label);
+            var hasLabel = caption.Length > 0;
             var fraction = FractionOf(value);
             var lit = LitCount(value);
             var peakIndex = PeakIndex(peak);
 
             if (Orientation == GaugeOrientationEnum.Horizontal)
             {
-                var prefix = hasLabel ? Label.Length + 1 : 0;
+                var prefix = hasLabel ? caption.Length + 1 : 0;
                 var bar = count * SegmentWidth + (count - 1) * SegmentGap;
                 var suffix = ShowReadout ? ReadoutWidth() + 1 : 0;
                 var grid = NewGrid(prefix + bar + suffix, 1);
 
                 if (hasLabel)
-                    grid.DrawText(0, 0, Label, LabelStyle);
+                    grid.DrawText(0, 0, caption, LabelStyle);
 
                 for (var i = 0; i < count; i++)
                 {
@@ -94,21 +95,21 @@ namespace WolfCurses.Window.Control
 
                 if (ShowReadout)
                 {
-                    var readout = ReadoutText(value);
+                    var readout = FitReadout(value, ReadoutWidth());
                     grid.DrawText(grid.Width - readout.Length, 0, readout, ReadoutStyle);
                 }
 
-                return grid.Render();
+                return TerminalCells.Render(grid);
             }
 
-            var width = Math.Max(SegmentWidth, Math.Max(hasLabel ? Label.Length : 0, ShowReadout ? ReadoutWidth() : 0));
+            var width = Math.Max(SegmentWidth, Math.Max(hasLabel ? caption.Length : 0, ShowReadout ? ReadoutWidth() : 0));
             var top = hasLabel ? 1 : 0;
             var rows = top + count + (ShowReadout ? 1 : 0);
             var column = (width - SegmentWidth) / 2;
             var vertical = NewGrid(width, rows);
 
             if (hasLabel)
-                vertical.DrawText(CenteredStart((width - 1) / 2d, Label.Length, width), 0, Label, LabelStyle);
+                vertical.DrawText(CenteredStart((width - 1) / 2d, caption.Length, width), 0, caption, LabelStyle);
 
             for (var i = 0; i < count; i++)
             {
@@ -120,12 +121,12 @@ namespace WolfCurses.Window.Control
 
             if (ShowReadout)
             {
-                var readout = ReadoutText(value);
+                var readout = FitReadout(value, width);
                 vertical.DrawText(CenteredStart((width - 1) / 2d, readout.Length, width), rows - 1, readout,
                     ReadoutStyle);
             }
 
-            return vertical.Render();
+            return TerminalCells.Render(vertical);
         }
 
         /// <inheritdoc />

@@ -111,7 +111,7 @@ Every widget takes colours and ramps, and colour is entirely opt-in: with styles
 
 **[Gauges](https://github.com/Maxwolf/WolfCurses#gauges).** `DialGauge`, `ArcGauge`, `LinearGauge` and `LedGauge` are dashboard instruments with ticks, coloured zones, a needle or fill, and a digital readout. Each one draws itself two ways from the same settings: as braille and block-glyph text that works on any terminal, or as an anti-aliased picture that renders in sixel, kitty or half blocks.
 
-**[Dialogs, panels and pickers](https://github.com/Maxwolf/WolfCurses#dialogs-panels-and-pickers).** `MessageBox`, `SelectList`, `TextInputDialog` and `FileDialog` push themselves on top of the current screen, take over input, and call you back with the result before closing themselves. `Box` borders any text, measuring width past ANSI escapes.
+**[Dialogs, panels and pickers](https://github.com/Maxwolf/WolfCurses#dialogs-panels-and-pickers).** `MessageBox`, `SelectList`, `TextInputDialog` and `FileDialog` push themselves on top of the current screen, take over input, and call you back with the result before closing themselves. ESC backs out of any of them, a message box can start on whichever button you choose, and a dialog asked for while another is showing waits its turn instead of throwing. `Box` borders any text, measuring width past ANSI escapes.
 
 **[Input](https://github.com/Maxwolf/WolfCurses#input).** Mouse support is opt-in through `AnsiConsole.EnableMouse()` and Windows-only for now; presses, releases, wheel notches and (with a further opt-in) pointer motion, which is what click-and-drag is built from. `HeldAxis` recovers a held direction from the burst of presses a terminal actually delivers, since a terminal never reports a key being let go.
 
@@ -120,6 +120,8 @@ Every widget takes colours and ramps, and colour is entirely opt-in: with styles
 **Clickable layouts.** `Keypad` is a grid of labelled, clickable cells with spanning keys, whose layout is read by both the drawing and the hit test so the two cannot disagree. `MonthGrid` is the same idea for a month: six week rows always, today and a chosen day picked out, and today *told* rather than read from the clock so it can be tested and so a screen left open past midnight moves its own highlight.
 
 **Tables.** `TableViewport` is the scrolling window onto a grid whose columns are *not* all one wide: which columns fit, where one is drawn, which one a click landed in, and how far right there is to scroll. `TextRow` builds a row out of styled runs and can draw a range of its columns, which is how a menu panel or a tooltip is drawn over the screen behind it: a finished styled row cannot be cut by column, because the cut lands inside an escape sequence.
+
+**[Threads, menus and the frame](https://github.com/Maxwolf/WolfCurses#threads-menus-and-the-frame).** `SimulationApp.Post` hands work from a background thread back to the tick thread. A window can ask for a menu in two or more columns (`MenuMinColumns`), or replace its menu with a form of its own (`DefaultForm`, with `OnFormChanged` firing once per change). `ShowDebugStatus = false` drops the debug status from the top of the frame, and `SceneGraph.FormArea` says how many rows and columns a full-screen form can use.
 
 **Real-time screens.** `IntervalTimer` paces anything that moves on its own, off the system tick rather than the once-a-second simulation tick. A late period is dropped rather than banked, so a slow frame is never repaid as a burst of instant ones.
 

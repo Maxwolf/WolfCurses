@@ -273,7 +273,7 @@ namespace WolfCurses.Core
         /// <summary>
         ///     Routes one console key the standard way: ENTER submits the input buffer as a command, BACKSPACE removes
         ///     the last buffered character, and every other key both offers its character to the input buffer (which
-        ///     takes only printable text) and is reported to the focused window via <see cref="SendKeyPress" /> — both,
+        ///     takes only printable text) and is reported to the focused window via <see cref="SendKeyPress(ConsoleKeyInfo)" /> — both,
         ///     because they are different paths on purpose: a letter is text for the prompt, an arrow key has no
         ///     character to give and would otherwise vanish, and a form listening for keys wants to hear each of them
         ///     either way.

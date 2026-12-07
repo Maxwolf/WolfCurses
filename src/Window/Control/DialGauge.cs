@@ -2,6 +2,7 @@
 // Timestamp 12/06/2026
 
 using System;
+using System.Collections.Generic;
 using WolfCurses.Graphics;
 
 namespace WolfCurses.Window.Control
@@ -55,6 +56,7 @@ namespace WolfCurses.Window.Control
         /// <inheritdoc />
         public override string Render(double value)
         {
+            var caption = CaptionCells();
             Validate();
             if (Columns < 1)
                 throw new ArgumentOutOfRangeException(nameof(Columns), Columns, "Dial width must be positive.");
@@ -62,7 +64,7 @@ namespace WolfCurses.Window.Control
                 throw new ArgumentOutOfRangeException(nameof(Rows), Rows, "Dial height must be positive.");
 
             var canvas = new BrailleCanvas(Columns, Rows);
-            var hasLabel = !string.IsNullOrEmpty(Label);
+            var hasLabel = caption.Length > 0;
             var textRows = (ShowReadout ? 1 : 0) + (hasLabel ? 1 : 0);
 
             // Size the dial to the dot grid. The arc reaches the top at the full radius and dips below the hub by
@@ -90,8 +92,8 @@ namespace WolfCurses.Window.Control
             canvas.Arc(cx, cy, radius, start, sweep, _ => TrackStyle, TrackPriority);
             foreach (var zone in Zones)
             {
-                var from = FractionOf(zone.From);
-                var to = FractionOf(zone.To);
+                var from = ZoneFraction(zone.From) ?? 1d;
+                var to = ZoneFraction(zone.To) ?? 0d;
                 if (!(to > from))
                     continue;
 
@@ -141,18 +143,25 @@ namespace WolfCurses.Window.Control
             textRow = Math.Max(Math.Min(hubRow + 1, Rows - 1), textRow);
             if (ShowReadout)
             {
-                var readout = ReadoutText(value);
+                var readout = FitReadout(value, Columns);
                 var readoutStart = CenteredStart(cx / 2d, readout.Length, Columns);
                 grid.DrawText(readoutStart, textRow, readout, ReadoutStyle);
-                Occupy(occupied, textRow, CenteredStart(cx / 2d, ReadoutWidth(), Columns), ReadoutWidth());
+
+                // Reserve the usual width so the scale numbers do not come and go as the value changes, and widen it
+                // to whatever this readout actually covers so none is drawn on top of a long one.
+                var reserved = ReadoutWidth();
+                var reservedStart = CenteredStart(cx / 2d, reserved, Columns);
+                var left = Math.Min(reservedStart, readoutStart);
+                var right = Math.Max(reservedStart + reserved, readoutStart + readout.Length);
+                Occupy(occupied, textRow, left, right - left);
                 textRow++;
             }
 
             if (hasLabel && textRow < Rows)
             {
-                var labelStart = CenteredStart(cx / 2d, Label.Length, Columns);
-                grid.DrawText(labelStart, textRow, Label, LabelStyle);
-                Occupy(occupied, textRow, labelStart, Label.Length);
+                var labelStart = CenteredStart(cx / 2d, caption.Length, Columns);
+                grid.DrawText(labelStart, textRow, caption, LabelStyle);
+                Occupy(occupied, textRow, labelStart, caption.Length);
             }
 
             var labelRadius = radius - majorLength - 2.5d;
@@ -163,7 +172,7 @@ namespace WolfCurses.Window.Control
                     if (!tick.IsMajor)
                         continue;
 
-                    var text = ScaleText(tick.Value);
+                    var text = ScaleCells(tick.Value);
                     var (dx, dy) = GaugeRaster.Direction(GaugeGeometry.DialAngle(tick.Fraction, SweepDegrees));
                     var x = cx + dx * labelRadius;
                     var y = cy + dy * labelRadius;
@@ -182,7 +191,7 @@ namespace WolfCurses.Window.Control
                 }
             }
 
-            return grid.Render();
+            return TerminalCells.Render(grid);
         }
 
         /// <inheritdoc />
@@ -231,8 +240,8 @@ namespace WolfCurses.Window.Control
             // Zones as bands inside the tick ring.
             foreach (var zone in Zones)
             {
-                var from = FractionOf(zone.From);
-                var to = FractionOf(zone.To);
+                var from = ZoneFraction(zone.From) ?? 1d;
+                var to = ZoneFraction(zone.To) ?? 0d;
                 if (!(to > from))
                     continue;
 
@@ -261,14 +270,29 @@ namespace WolfCurses.Window.Control
             {
                 var scaleColor = PixelColor(ScaleStyle, DefaultScale);
                 var textRadius = outer - majorLength - PixelFont.GlyphHeight * fontScale * 0.9d - radius * 0.04d;
+                var glyphHeight = PixelFont.GlyphHeight * fontScale;
+
+                // Low to high, and a number that would land on one already drawn is left out. On a full turn the
+                // two ends of the scale meet at the same spot, and the minimum is the one kept.
+                var drawn = new List<(double Left, double Top, double Right, double Bottom)>();
                 foreach (var tick in ticks)
                 {
                     if (!tick.IsMajor)
                         continue;
 
+                    var text = ScaleText(tick.Value);
                     var (dx, dy) = GaugeRaster.Direction(GaugeGeometry.DialAngle(tick.Fraction, SweepDegrees));
-                    PixelFont.DrawCentered(buffer, ScaleText(tick.Value), cx + dx * textRadius, cy + dy * textRadius,
-                        fontScale, scaleColor);
+                    var x = cx + dx * textRadius;
+                    var y = cy + dy * textRadius;
+                    var halfWidth = PixelFont.Measure(text, fontScale) / 2d + fontScale;
+                    var box = (x - halfWidth, y - glyphHeight / 2d - fontScale, x + halfWidth,
+                        y + glyphHeight / 2d + fontScale);
+                    if (drawn.Exists(other => box.Item1 < other.Right && other.Left < box.Item3 &&
+                                              box.Item2 < other.Bottom && other.Top < box.Item4))
+                        continue;
+
+                    drawn.Add(box);
+                    PixelFont.DrawCentered(buffer, text, x, y, fontScale, scaleColor);
                 }
             }
 

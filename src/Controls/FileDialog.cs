@@ -68,6 +68,16 @@ namespace WolfCurses.Controls
                     "To use FileDialog, include typeof(WolfCurses.Controls.FileDialogWindow) in your " +
                     "SimulationApp.AllowedWindows override.");
 
+            // A file dialog asked for while another dialog is showing waits its turn rather than throwing; see
+            // WolfCurses.Core.DialogQueue for the rules.
+            simulation.Dialogs.Open(() =>
+                OpenNow(simulation, mode, startDirectory, extensions, onPathSelected, onCancelled));
+        }
+
+        /// <summary>The second half of Show, run once the dialog queue says the way is clear.</summary>
+        private static void OpenNow(SimulationApp simulation, FileDialogModeEnum mode, string startDirectory,
+            IEnumerable<string> extensions, Action<string> onPathSelected, Action onCancelled)
+        {
             simulation.WindowManager.Add(typeof (FileDialogWindow));
 
             // Add normally makes the FileDialogWindow the fresh, focused window. But windows are single-instance per

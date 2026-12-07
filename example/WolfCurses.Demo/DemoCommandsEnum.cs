@@ -161,8 +161,14 @@ namespace WolfCurses.Demo
         [Description("Gauge cluster (dials, arc, linear, LED; text + pixels).")] GaugeCluster = 27,
 
         /// <summary>
+        ///     Every gauge type in every variation worth seeing, a page per family: dial sweeps and faces, arc colour
+        ///     modes, the four straight-gauge shapes, and LED bars as a stereo VU meter and a spectrum analyser.
+        /// </summary>
+        [Description("Gauge gallery (every gauge style, LEFT/RIGHT to page).")] GaugeGallery = 28,
+
+        /// <summary>
         ///     Closes the console application.
         /// </summary>
-        [Description("End")] CloseSimulation = 28
+        [Description("End")] CloseSimulation = 29
     }
 }

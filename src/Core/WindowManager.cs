@@ -83,6 +83,33 @@ namespace WolfCurses.Core
         public bool HasPendingRemovals => FocusedWindow?.ShouldRemoveMode == true;
 
         /// <summary>
+        ///     True while one of the built-in dialogs is open and not closing, wherever it sits in the stack. What the
+        ///     dialog queue waits on: a dialog flagged for removal has already given its answer, so it no longer
+        ///     stands in the way of the next one.
+        /// </summary>
+        internal bool IsModalDialogShowing
+        {
+            get
+            {
+                lock (_windowList)
+                {
+                    foreach (var window in _windowList.Values)
+                        if (window is Controls.IModalDialog && !window.ShouldRemoveMode)
+                            return true;
+                }
+
+                return false;
+            }
+        }
+
+        /// <summary>
+        ///     Set while <see cref="CloseAttachedForms" /> is detaching every form for a teardown, so a window with a
+        ///     default form (<c>Window.DefaultForm</c>) knows not to put one straight back on a window that is going
+        ///     away.
+        /// </summary>
+        internal bool ClosingAllForms { get; private set; }
+
+        /// <summary>
         ///     Retrieves the total number of windows that the manager is currently handling.
         /// </summary>
         internal int Count
@@ -316,8 +343,16 @@ namespace WolfCurses.Core
             lock (_windowList)
                 windows = new List<IWindow>(_windowList.Values);
 
-            foreach (var window in windows)
-                window?.ClearForm();
+            ClosingAllForms = true;
+            try
+            {
+                foreach (var window in windows)
+                    window?.ClearForm();
+            }
+            finally
+            {
+                ClosingAllForms = false;
+            }
         }
 
         /// <summary>

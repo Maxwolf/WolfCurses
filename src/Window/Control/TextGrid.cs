@@ -45,7 +45,7 @@ namespace WolfCurses.Window.Control
     ///         about.
     ///     </para>
     ///     <para>
-    ///         <b>Writes off the grid are dropped, not thrown</b> — the same bargain <see cref="PixelBuffer.Fill" />
+    ///         <b>Writes off the grid are dropped, not thrown</b> — the same bargain <see cref="PixelBuffer.Fill(int,int,int,int,Rgba32)" />
     ///         and <see cref="PixelBuffer.DrawImage" /> strike. Callers plot from world coordinates, where being off
     ///         the edge is an ordinary event and not a mistake, and a bounds check at every call site is the code this
     ///         type exists to delete. Use <see cref="Contains" /> where a write really should have landed.
@@ -333,7 +333,7 @@ namespace WolfCurses.Window.Control
 
         /// <summary>
         ///     Fills a rectangle with one styled character, clipped to the grid rather than refused — so a rectangle
-        ///     that hangs off an edge paints the part that fits, exactly as <see cref="PixelBuffer.Fill" /> does.
+        ///     that hangs off an edge paints the part that fits, exactly as <see cref="PixelBuffer.Fill(int,int,int,int,Rgba32)" /> does.
         /// </summary>
         /// <param name="x">Left column of the rectangle.</param>
         /// <param name="y">Top row of the rectangle.</param>
