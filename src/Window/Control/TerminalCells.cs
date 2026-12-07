@@ -25,7 +25,9 @@ namespace WolfCurses.Window.Control
     ///         <item>
     ///             A <b>zero-width</b> character (a combining accent, a joiner, a variation selector) takes a character
     ///             and no column. The text is composed first, so <c>e</c> followed by a combining acute becomes the one
-    ///             character <c>é</c>; whatever cannot be composed is dropped.
+    ///             character <c>é</c>; whatever cannot be composed is dropped. Composing needs the runtime's Unicode
+    ///             data, so in .NET's invariant globalization mode (no ICU, common in containers) nothing composes
+    ///             and the accent is simply dropped: <c>Cafe</c> rather than <c>Café</c>, still exactly as wide.
     ///         </item>
     ///         <item>
     ///             A <b>wide</b> character (CJK, Hangul, fullwidth forms, most emoji) takes two columns. It is given

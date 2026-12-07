@@ -109,9 +109,13 @@ namespace WolfCurses.Tests.Controls
         [Fact]
         public void ACombiningAccentIsComposedRatherThanCountedAsAColumn()
         {
-            var rendered = new LedGauge {Label = "Café"}.Render(50);
+            var rendered = new LedGauge {Label = "Cafe\u0301"}.Render(50);
 
-            Assert.StartsWith("Café ", rendered, StringComparison.Ordinal);
+            // Composing needs the runtime's Unicode data. Without ICU (.NET's invariant globalization mode, which CI
+            // runs as one of its environments) Normalize leaves the text alone and the accent is dropped instead, so
+            // "Cafe" is the readable fallback. Either way the mark never takes a column of its own.
+            var canCompose = "e\u0301".Normalize(System.Text.NormalizationForm.FormC) == "\u00e9";
+            Assert.StartsWith(canCompose ? "Caf\u00e9 " : "Cafe ", rendered, StringComparison.Ordinal);
         }
 
         [Fact]

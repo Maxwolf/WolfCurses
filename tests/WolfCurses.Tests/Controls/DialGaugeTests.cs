@@ -134,7 +134,12 @@ namespace WolfCurses.Tests.Controls
             var previous = System.Globalization.CultureInfo.CurrentCulture;
             try
             {
-                System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+                // A comma-decimal culture built by hand rather than looked up by name ("de-DE"), because looking a
+                // culture up needs ICU, and CI also runs in .NET's invariant globalization mode, which has none.
+                var commaDecimal = (System.Globalization.CultureInfo) System.Globalization.CultureInfo.InvariantCulture.Clone();
+                commaDecimal.NumberFormat.NumberDecimalSeparator = ",";
+                commaDecimal.NumberFormat.NumberGroupSeparator = ".";
+                System.Globalization.CultureInfo.CurrentCulture = commaDecimal;
                 var gauge = new DialGauge {Maximum = 8, ValueFormat = "0.0"};
                 Assert.Contains("5.3", gauge.Render(5.25));
             }
