@@ -27,7 +27,7 @@ It is also the smallest demonstration of how colour degrades. The styles are lef
 | **Slideshow** | The `media/` photographs, one per tick |
 | **Compositing** | A transparent penguin alpha-composited over those same photographs |
 | **Open an image file** | The file browser, then the picture, or why this console cannot carry one |
-| **Show animated GIF** | An animated GIF playing on loop, with a scrub bar; SPACE pauses, LEFT/RIGHT step a frame |
+| **Show animated GIF or WebP** | An animated GIF playing on loop, with a scrub bar; SPACE pauses, LEFT/RIGHT step a frame, F switches to the same animation as WebP |
 | **Image error handling** | Broken paths and truncated files becoming the magenta-and-black checkerboard |
 | **Force render type** | Overrides the whole graphics stack, then snaps back to the menu |
 
@@ -35,9 +35,9 @@ It is also the smallest demonstration of how colour degrades. The styles are lef
 
 ![An animated GIF playing on loop, with a progress bar filling while frames are pre-rendered](../../docs/demo-animated-gif.gif)
 
-**Show animated GIF** is the test rig for animated decoding. The library's own decoder walks all 91 frames, a `ProgressBar` fills while they are pre-rendered, and then playback is an array lookup at 0.00 ms/frame. The pre-render is spread across the tick loop a slice at a time rather than blocking, which is why the bar moves at all.
+**Show animated GIF or WebP** is the test rig for animated decoding. The library's own decoder walks all 91 frames, a `ProgressBar` fills while they are pre-rendered, and then playback is an array lookup at 0.00 ms/frame. The pre-render is spread across the tick loop a slice at a time rather than blocking, which is why the bar moves at all.
 
-It is also the only place you can watch a `PlaybackClock` and a `Timeline` without ffmpeg installed. Playback is a *position* rather than a pace, so a host that falls behind skips frames instead of slowing the animation down, and the 2.7-second loop takes 2.7 seconds anywhere. SPACE pauses, LEFT and RIGHT step a frame at a time and hold there, HOME rewinds. Stepping is what a rig for a file whose 83 of 91 frames are stored as a moved rectangle is actually for.
+It is also the only place you can watch a `PlaybackClock` and a `Timeline` without ffmpeg installed. Playback is a *position* rather than a pace, so a host that falls behind skips frames instead of slowing the animation down, and the 2.7-second loop takes 2.7 seconds anywhere. SPACE pauses, LEFT and RIGHT step a frame at a time and hold there, HOME rewinds, F plays the same 91 frames from `media/animated.webp` through the WebP decoder instead. Stepping is what a rig for a file whose 83 of 91 frames are stored as a moved rectangle is actually for.
 
 **Force render type** is worth finding. It offers kitty, sixel, half blocks at true colour, 256 colours or grayscale, colourless ASCII, and *Auto* to hand it back to the startup probe. The choice is global, so whichever demo you open next is drawn that way. The colour modes reach further than the pictures do: widgets and styled prose resolve through the same setting, so forcing grayscale greys the graphs and the pride flags too. Forcing a protocol your terminal does not speak is instructive rather than harmful, since you get exactly the screenful of escape-sequence garbage that automatic detection exists to avoid.
 

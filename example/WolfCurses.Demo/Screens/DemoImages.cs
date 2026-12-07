@@ -20,7 +20,7 @@ namespace WolfCurses.Demo.Screens
 
         /// <summary>
         ///     What the photographs the slideshows cycle through are named: <c>image_001.jpg</c> through
-        ///     <c>image_004.png</c>, and anything else named to match.
+        ///     <c>image_006.webp</c>, and anything else named to match.
         /// </summary>
         private const string SlideshowPrefix = "image_";
 
@@ -73,17 +73,23 @@ namespace WolfCurses.Demo.Screens
         /// <summary>Path to the animated GIF played by the animation demo.</summary>
         public static string AnimatedGifPath => Path.Combine(Folder, "animated.gif");
 
+        /// <summary>
+        ///     Path to the same animation re-encoded as lossy WebP, which the animation demo's F key switches to.
+        /// </summary>
+        public static string AnimatedWebpPath => Path.Combine(Folder, "animated.webp");
+
         /// <summary>Path to the transparent penguin composited over the slideshow images.</summary>
         public static string PenguinPath => Path.Combine(Folder, PenguinFileName);
 
         /// <summary>
-        ///     The photographs the slideshows cycle through — <c>image_001.jpg</c> through <c>image_004.png</c> —
-        ///     ordered by name.
+        ///     The photographs the slideshows cycle through, <c>image_001.jpg</c> through <c>image_006.webp</c>,
+        ///     ordered by name. The last two are WebP (a lossless photograph and a lossy one with alpha), so the
+        ///     slideshow shows the fourth built-in decoder at work beside the other three.
         ///     <para>
         ///         Deliberately not everything in the folder, which is why this is a filter and not a directory listing.
         ///         <c>media/</c> is a fixture drawer rather than a gallery: the penguin is what the compositing demo
         ///         puts on top, the logo is the README's banner and never appears in the app at all (the splash draws
-        ///         its own wordmark — see <see cref="LogoSplashDialog" />), and the GIFs belong to the animation demo,
+        ///         its own wordmark — see <see cref="LogoSplashDialog" />), and the animations belong to the animation demo,
         ///         which a slideshow would show as a motionless first frame and teach nothing about. The slideshows are
         ///         about photographs, so they get the photographs, and every other demo names the one file it wants.
         ///     </para>
@@ -134,6 +140,7 @@ namespace WolfCurses.Demo.Screens
                 case ".png":
                 case ".bmp":
                 case ".gif":
+                case ".webp":
                     return true;
                 default:
                     return false;

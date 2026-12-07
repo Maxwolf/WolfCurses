@@ -38,7 +38,7 @@
          able to look up.
 
          Only that repository's pngs/ folders are usable. Its SVGs are the source of truth there, and this library
-         decodes PNG, JPEG and GIF - exactly the situation that made only SmallPng/ usable for the chess pieces. -->
+         decodes PNG, JPEG, GIF and WebP - exactly the situation that made only SmallPng/ usable for the chess pieces. -->
     <None Include="Assets\cards\*.png" Link="cards\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

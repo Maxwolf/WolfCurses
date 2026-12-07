@@ -24,7 +24,7 @@ namespace WolfCurses.Demo
             Console.CancelKeyPress += Console_CancelKeyPress;
 
             // Nothing here teaches the library to read image files, deliberately: it already knows. WolfCurses decodes
-            // PNG, JPEG and GIF itself, so every picture in this app loads with no set-up line at all, and the package
+            // PNG, JPEG, GIF and WebP itself, so every picture in this app loads with no set-up line at all, and the package
             // still has no dependencies. This app is the proof — every image it shows goes through the built-in
             // decoders.
             //
@@ -33,7 +33,7 @@ namespace WolfCurses.Demo
             //
             //     ImageDecoders.Default = new StbImageDecoder();
             //
-            // Worth doing when you need a format outside those three (WebP, TIFF), when decode speed turns out to
+            // Worth doing when you need a format outside those four (TIFF, PSD), when decode speed turns out to
             // matter, or simply so one process is not decoding images two different ways.
 
             // Nothing here picks how images are drawn either, for the same reason. Creating the simulation below

@@ -14,8 +14,8 @@ namespace WolfCurses.Graphics
     ///     an image is "just more string" — assign the result into your window/form's text and the scene graph will
     ///     draw it like anything else.
     ///     <para>
-    ///         PNG, JPEG and GIF need no set-up: <see cref="ImageDecoders.Default" /> starts as
-    ///         <see cref="BuiltInImageDecoder" />, which handles all three. Assign that property to use something else.
+    ///         PNG, JPEG, GIF and WebP need no set-up: <see cref="ImageDecoders.Default" /> starts as
+    ///         <see cref="BuiltInImageDecoder" />, which handles all four. Assign that property to use something else.
     ///     </para>
     ///     <para>
     ///         <strong>Loading here never throws.</strong> A file that is missing, unreadable, corrupt or in a format
@@ -150,7 +150,7 @@ namespace WolfCurses.Graphics
         {
             // Trace rather than Console, which in a text UI is the interface and must not be written to. With no
             // listener attached this costs nothing; with a debugger attached it puts the reason in the Output window,
-            // which is the difference between "why is the logo pink" and "ah, that file is a WebP".
+            // which is the difference between "why is the logo pink" and "ah, that file is a TIFF".
             System.Diagnostics.Trace.WriteLine($"WolfCurses: image could not be loaded, showing the error texture. {error.Message}");
 
             return new AnsiImage(ImageErrorTexture.Create(), error);

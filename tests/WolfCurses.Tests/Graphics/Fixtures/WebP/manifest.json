@@ -1,0 +1,1853 @@
+{
+  "generator": "Pillow 11.3.0 (libwebp 1.5.0); ffmpeg version 8.0.1-full_build-www.gyan.dev",
+  "files": {
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_100x75_c0_gradient.webp": {
+      "description": "lossy + raw alpha, gradient filter",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "79bdd7ebc433fbb2a437e115f659963a493683b17678162325b96596e588bf3d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_100x75_c0_horizontal.webp": {
+      "description": "lossy + raw alpha, horizontal filter",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "79bdd7ebc433fbb2a437e115f659963a493683b17678162325b96596e588bf3d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_100x75_c0_none.webp": {
+      "description": "lossy + raw alpha, none filter",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "79bdd7ebc433fbb2a437e115f659963a493683b17678162325b96596e588bf3d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_100x75_c0_vertical.webp": {
+      "description": "lossy + raw alpha, vertical filter",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "79bdd7ebc433fbb2a437e115f659963a493683b17678162325b96596e588bf3d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_100x75_c1_gradient.webp": {
+      "description": "lossy + lossless alpha, gradient filter",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "79bdd7ebc433fbb2a437e115f659963a493683b17678162325b96596e588bf3d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_100x75_c1_horizontal.webp": {
+      "description": "lossy + lossless alpha, horizontal filter",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "79bdd7ebc433fbb2a437e115f659963a493683b17678162325b96596e588bf3d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_100x75_c1_none.webp": {
+      "description": "lossy + lossless alpha, none filter",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "79bdd7ebc433fbb2a437e115f659963a493683b17678162325b96596e588bf3d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_100x75_c1_vertical.webp": {
+      "description": "lossy + lossless alpha, vertical filter",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "79bdd7ebc433fbb2a437e115f659963a493683b17678162325b96596e588bf3d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_100x75_encoder.webp": {
+      "description": "lossy + alpha as the encoder chooses",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "b2769d00056fb11889ba33015948334ac71e54b3099073735a8f206f02aee4ba",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_15x17_c0_gradient.webp": {
+      "description": "lossy + raw alpha, gradient filter",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "b1f3d6dcf8310bf234cd669edc5d000335eab8c36529527391875e796db75f40",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_15x17_c0_horizontal.webp": {
+      "description": "lossy + raw alpha, horizontal filter",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "b1f3d6dcf8310bf234cd669edc5d000335eab8c36529527391875e796db75f40",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_15x17_c0_none.webp": {
+      "description": "lossy + raw alpha, none filter",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "b1f3d6dcf8310bf234cd669edc5d000335eab8c36529527391875e796db75f40",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_15x17_c0_vertical.webp": {
+      "description": "lossy + raw alpha, vertical filter",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "b1f3d6dcf8310bf234cd669edc5d000335eab8c36529527391875e796db75f40",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_15x17_c1_gradient.webp": {
+      "description": "lossy + lossless alpha, gradient filter",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "b1f3d6dcf8310bf234cd669edc5d000335eab8c36529527391875e796db75f40",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_15x17_c1_horizontal.webp": {
+      "description": "lossy + lossless alpha, horizontal filter",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "b1f3d6dcf8310bf234cd669edc5d000335eab8c36529527391875e796db75f40",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_15x17_c1_none.webp": {
+      "description": "lossy + lossless alpha, none filter",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "b1f3d6dcf8310bf234cd669edc5d000335eab8c36529527391875e796db75f40",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_15x17_c1_vertical.webp": {
+      "description": "lossy + lossless alpha, vertical filter",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "b1f3d6dcf8310bf234cd669edc5d000335eab8c36529527391875e796db75f40",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/alpha_15x17_encoder.webp": {
+      "description": "lossy + alpha as the encoder chooses",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "6e526bca8b576c4b5d67c4ed1a534c0a909a22698935cfb89baabab1d050514b",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/anim_cool_mixed.webp": {
+      "description": "18-frame animation, mixed lossy/lossless",
+      "width": 213,
+      "height": 159,
+      "frames": [
+        {
+          "sha256": "64c760e69d994212589d4a3ffd6e1f0b8aa085e7f658196fcd3c335a2320812d",
+          "duration": 70
+        },
+        {
+          "sha256": "242edc2656b10e9102e7a1d0d18333d5046ccf001a05785a9a0a024e191c387b",
+          "duration": 60
+        },
+        {
+          "sha256": "aabaf424323c78abfbc38a5fa5570eb3cf23755240134e15291f04371b2ad327",
+          "duration": 70
+        },
+        {
+          "sha256": "0bf6947f92d554c0487a97893152a2261a73705b263bc9626a5c58e4892bf6fe",
+          "duration": 70
+        },
+        {
+          "sha256": "51eac43aad0e888d8dd8dcd163c4e066ab1793058ab566e19ab538699e8dd993",
+          "duration": 60
+        },
+        {
+          "sha256": "3df108dbfe9c99bcabe46ef05810d9ed86751fc39cb7646dadf57d873cb45f0a",
+          "duration": 70
+        },
+        {
+          "sha256": "3231276955249e707ed7461306043866b4d0bd9284a9685b842334b9fc67bd92",
+          "duration": 70
+        },
+        {
+          "sha256": "44e2f7cbf5042ba35f9d3ff89fa7a4961931918b1efa141ed28f781471f0c0bd",
+          "duration": 60
+        },
+        {
+          "sha256": "52090c88991c089a98d9613e7632487f7fce2ddfd70a2ce14abcd19da655b44c",
+          "duration": 70
+        },
+        {
+          "sha256": "bb40812248117dfcdf5ca7a9b5421d9cbf7f4b2c160df9b9208e1ee582b0e07f",
+          "duration": 70
+        },
+        {
+          "sha256": "1e6cb25481b74090de6ccb45168156a8f93bf9089955c73f177f6b56a452fc54",
+          "duration": 60
+        },
+        {
+          "sha256": "76a8a16e69af2723f30db7e25e79cd83a30c8ce403e6b64d4951ff8efffb2283",
+          "duration": 70
+        },
+        {
+          "sha256": "461dcb15ac2a37007c874aa83cb4eac6f25cb94fd96ff36becfdd1061d154637",
+          "duration": 70
+        },
+        {
+          "sha256": "13c0abe18ef3f34a66b5b4f77d3ad1c1ac14c7e191293f7fe24079f4d42d1be2",
+          "duration": 60
+        },
+        {
+          "sha256": "3a8f817e2534d689d364376d0a26f7276147634c1d1624e9d175af297401d9ef",
+          "duration": 70
+        },
+        {
+          "sha256": "627acf3d6f63daa40742df453bdf08e9ef6026254a87964f72a71325d86366d7",
+          "duration": 70
+        },
+        {
+          "sha256": "c17fd70caf8cf5584bde39e25ccb40a0c7b1a25e0a6a62694df33b5d36dfadd1",
+          "duration": 60
+        },
+        {
+          "sha256": "269a6140f86cc031dbd385d70019bd8f90a876e24e1b0f03be285e3882381dd4",
+          "duration": 60
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/anim_handmade.webp": {
+      "description": "hand-placed frames: offsets, dispose none/background, blend/no-blend, 0 ms delay, full-canvas dispose",
+      "width": 64,
+      "height": 48,
+      "frames": [
+        {
+          "sha256": "6993c35cfd6ad4db652b6f9e9d7112cd32dca481bc9d6faa432eddebb4c6eb4e",
+          "duration": 120
+        },
+        {
+          "sha256": "8864d9219a5a5b07d208e831981ae71f1c6cd7a61188ab0e1119cb438b8492be",
+          "duration": 80
+        },
+        {
+          "sha256": "c5f86af008c9030ecfd7f8f4211e99b79e2ccee9b9a0a85eb506d61e272e46ce",
+          "duration": 40
+        },
+        {
+          "sha256": "b900d5c3beef3be0034e206514c69cae6407d374ac6c406a0e77e3857662e4bd",
+          "duration": 200
+        },
+        {
+          "sha256": "343b62c56c56441bba263d4ee6035f386e82fe9ab2d3d506faade8d921dba365",
+          "duration": 0
+        },
+        {
+          "sha256": "e9426a328509fe6b1463095d3583f4c6eccfe3d561411d0a76df4122ff71687a",
+          "duration": 60
+        },
+        {
+          "sha256": "fb4f8ad1cbcc12eded30e04b3b898da8cda7073f725257df0cc67d05ebcd2931",
+          "duration": 90
+        },
+        {
+          "sha256": "3f51f0e3ec97c645177d6c8fce7f5cfe164c158ebf104f675551942da4621f2d",
+          "duration": 70
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/anim_logo_lossless.webp": {
+      "description": "9-frame logo animation, lossless",
+      "width": 434,
+      "height": 164,
+      "frames": [
+        {
+          "sha256": "2165ac547d35e4cb92e111ba1a66a0bcb4a87b79c5261163bda3961be199dbc8",
+          "duration": 70
+        },
+        {
+          "sha256": "49358376b58ef98024f0ab64b89c2b6bf3fb600f5df8d110081b49797be93263",
+          "duration": 50
+        },
+        {
+          "sha256": "880c144a3ae8a278aea97d2a1e69e4d01ca07ddc8de687a669a7b6d282c7874b",
+          "duration": 50
+        },
+        {
+          "sha256": "e441233b2ede310a9ee1e615c29579dcfd76ea854e1e190c5b5a35cd5e915e7a",
+          "duration": 60
+        },
+        {
+          "sha256": "65f6a80969d4a1a00ee9c66bb8758a951e6911eb5839783a7cc819c41ce2463d",
+          "duration": 60
+        },
+        {
+          "sha256": "9116d000e782b5958323a8947bedb700a64f92fc2608c2cab72b1743d49ff1d1",
+          "duration": 70
+        },
+        {
+          "sha256": "0a9167730c408daf92e13c184dc2c2fd7d901f706235b0135e65c52b82cbd9d4",
+          "duration": 50
+        },
+        {
+          "sha256": "23b6a980afc9ec152d37730d8176f820c63f8d7652377e3dda8d8d488df78ecc",
+          "duration": 60
+        },
+        {
+          "sha256": "34e0c15d570ccddc7168f37b02554d960fe77980ff438c02600a473f865cdc95",
+          "duration": 20
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/anim_transparent_lossless.webp": {
+      "description": "transparent animation, lossless",
+      "width": 200,
+      "height": 197,
+      "frames": [
+        {
+          "sha256": "17f9c80fb0e6bce9a4c3b687b15d97de53a72e079ffbe0647a1348dbaf48d235",
+          "duration": 100
+        },
+        {
+          "sha256": "a051073186a533d890e9cc7b86b64377ecfdb391930aab6f33ddf8e267330444",
+          "duration": 100
+        },
+        {
+          "sha256": "d4ed1d00dad534727506b847f4aa369b6d30110b6f17c82d338d0c00b282d685",
+          "duration": 100
+        },
+        {
+          "sha256": "961ea29ab077c0d408ad6b3f18dcdb091a30504b4b285b2aef1aa89f51b0054b",
+          "duration": 100
+        },
+        {
+          "sha256": "ed4cbd1239f99c7821ea2bf91fa3419e9f23e02ecdb0264752a85d3becbaf4cd",
+          "duration": 100
+        },
+        {
+          "sha256": "321d021fa7b0377c28cc617483a431913036b185026e14cd0e6f8af8903de246",
+          "duration": 100
+        },
+        {
+          "sha256": "7de71659d20d5f4ae8ffe6245d553bdf6c80e52588ae60da47a4a062251c1353",
+          "duration": 100
+        },
+        {
+          "sha256": "64b0d79ec13b32f567f1574bdfe1cbdc138075f7c0e111b3157a0bd792f3349b",
+          "duration": 100
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/anim_transparent_lossy.webp": {
+      "description": "transparent animation, lossy",
+      "width": 200,
+      "height": 197,
+      "frames": [
+        {
+          "sha256": "fab91623e75e4d21bbc49bfc4c43f0ccb0f13341eaae7bc1a636aa909ffe90da",
+          "duration": 100
+        },
+        {
+          "sha256": "f4eae9345eaba0e055a586f467cb700f8ba01a0f945be7b073d02d500ff26ccb",
+          "duration": 100
+        },
+        {
+          "sha256": "481653b2bac1389783211a2411e5627b381b670c13b061afccd3a85a1d9eeea1",
+          "duration": 100
+        },
+        {
+          "sha256": "e16154769d84e4292f506993a60207eb60de8a7638a57e6525c653d0689e0f4f",
+          "duration": 100
+        },
+        {
+          "sha256": "67f71eba57a06b970fb48d36b244839739d3d386806bd0d4e6476587cfd2f08a",
+          "duration": 100
+        },
+        {
+          "sha256": "bd3060559af44a2a1c907f55c953ab9e6ec2f933f5f0c06bdcd6e86c0a60116a",
+          "duration": 100
+        },
+        {
+          "sha256": "fbcfd3ad1af912c1e581c27268eaa6aaaf08ea0f39f205ff3efc98bee5e7b306",
+          "duration": 100
+        },
+        {
+          "sha256": "fb0e03b224010e04203b16b33d464479fe41581a4980378999d95e1bbcb16025",
+          "duration": 100
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/anim_transparent_min.webp": {
+      "description": "transparent animation, minimize_size",
+      "width": 200,
+      "height": 197,
+      "frames": [
+        {
+          "sha256": "fab91623e75e4d21bbc49bfc4c43f0ccb0f13341eaae7bc1a636aa909ffe90da",
+          "duration": 100
+        },
+        {
+          "sha256": "f4f1e51930f7dacb2ddb19a4775c5db2d2fe817df166a079d22812dc0dc68685",
+          "duration": 100
+        },
+        {
+          "sha256": "ca08a3cb241db9da706c3bd51ddff62d399cf181841b23bbbbd9eb2597d7872c",
+          "duration": 100
+        },
+        {
+          "sha256": "a619033665e0b6c4e6b978410d89d243cbe5ae3496c2920d89bce0c9cd259c6d",
+          "duration": 100
+        },
+        {
+          "sha256": "67f71eba57a06b970fb48d36b244839739d3d386806bd0d4e6476587cfd2f08a",
+          "duration": 100
+        },
+        {
+          "sha256": "a1684b9c46b03ab0e03e074d15a932445de80d5f4ee873e677f9f44dea0802ba",
+          "duration": 100
+        },
+        {
+          "sha256": "e993e71e1f37092aea1a784ee794a2f7a4c1386331d4d70c491a5bbfe420f3af",
+          "duration": 100
+        },
+        {
+          "sha256": "8007509a154c87fa80055f2052c8a342e03158794c1ddac3dbcda6c5a5fbcebf",
+          "duration": 100
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/dvd_lossy_alpha.webp": {
+      "description": "logo with alpha, lossy",
+      "width": 275,
+      "height": 162,
+      "frames": [
+        {
+          "sha256": "1c98bf803e48560b36d731fe3109f1dc1cb7b27fe40d8a831eab87ca44a801be",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/extended_xmp.webp": {
+      "description": "VP8X container carrying an XMP chunk",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "b6d10ab17a1046a1821298361cffb83a484337be2296ab8e4cb54c4687abb358",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/logo_lossless.webp": {
+      "description": "project logo, lossless",
+      "width": 1044,
+      "height": 234,
+      "frames": [
+        {
+          "sha256": "9017f15511d0d45f35f75f6ba2f47ee08f513c97a1a21d70b1cc50e975fbcabf",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_100x75.webp": {
+      "description": "lossless 100x75",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "ef5e863a925e3e6f1d7b7467240ce66072fa941e96f0e2e5ffe2696c8c277ff6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_15x17.webp": {
+      "description": "lossless 15x17",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "e60fb17595338af6a4daa2990c955f35973fe7b244bdee6d2683158ab39e1685",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_1x1.webp": {
+      "description": "lossless 1x1",
+      "width": 1,
+      "height": 1,
+      "frames": [
+        {
+          "sha256": "c016e27449838f0bd414fb641b93e3774985ad0ceddb8db725a2d56a7863cd1f",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_33x65.webp": {
+      "description": "lossless 33x65",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "ce3ba770f0ba2ce4264f9c868c3f7bd38604c1345a895c99c2433dfd760ed2e0",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_palette16_100x75.webp": {
+      "description": "lossless, 16-colour palette (pixel bundling)",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "08ccc10745cc21f079bb4faef99ca1ee5c5a5cacaacb38de65517ef83eb0dac1",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_palette16_33x65.webp": {
+      "description": "lossless, 16-colour palette (pixel bundling)",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "2ebe25e3c9fe537ade5265603d4b8cd6549c567d98e3227c9e9404aa95f8ba4a",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_palette200_100x75.webp": {
+      "description": "lossless, 200-colour palette (pixel bundling)",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "98995f02b9d6660cf0a20a7ad14dd266c008814ea454f5f131784589379d3be7",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_palette200_33x65.webp": {
+      "description": "lossless, 200-colour palette (pixel bundling)",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "8813fa10b7e0a7c32717030072fa17cf249fa47392f2390dc9418df78719028d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_palette2_100x75.webp": {
+      "description": "lossless, 2-colour palette (pixel bundling)",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "a611b4601460fe643d94bd2227d2bc915298042bd3bfbe0f96630e7156d054d3",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_palette2_33x65.webp": {
+      "description": "lossless, 2-colour palette (pixel bundling)",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "48f58bec42e1bb44172bd36b88642b37c3d9d67d4015b9c6ca404e24b923e9c3",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_palette3_100x75.webp": {
+      "description": "lossless, 3-colour palette (pixel bundling)",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "08dcc0f803217e419f290c259dababe8044442c5a2ab7e70d1b41a84442da8ff",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_palette3_33x65.webp": {
+      "description": "lossless, 3-colour palette (pixel bundling)",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "d89e299c25e4fdad95e3108696af19bb8022a7dd11b88b3f1bf61592675f90e0",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_palette4_100x75.webp": {
+      "description": "lossless, 4-colour palette (pixel bundling)",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "6d42be5966431928296edecb728aa8f1ae3a494dc0090d6fa2ccfb2ab01983de",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_palette4_33x65.webp": {
+      "description": "lossless, 4-colour palette (pixel bundling)",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "690b45c42febcc608e0b15b56730694419ce758fedcfd4b15872c888f00dba80",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgb_z0.webp": {
+      "description": "lossless, effort 0",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "ef5e863a925e3e6f1d7b7467240ce66072fa941e96f0e2e5ffe2696c8c277ff6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgb_z1.webp": {
+      "description": "lossless, effort 1",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "ef5e863a925e3e6f1d7b7467240ce66072fa941e96f0e2e5ffe2696c8c277ff6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgb_z2.webp": {
+      "description": "lossless, effort 2",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "ef5e863a925e3e6f1d7b7467240ce66072fa941e96f0e2e5ffe2696c8c277ff6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgb_z3.webp": {
+      "description": "lossless, effort 3",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "ef5e863a925e3e6f1d7b7467240ce66072fa941e96f0e2e5ffe2696c8c277ff6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgb_z4.webp": {
+      "description": "lossless, effort 4",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "ef5e863a925e3e6f1d7b7467240ce66072fa941e96f0e2e5ffe2696c8c277ff6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgb_z5.webp": {
+      "description": "lossless, effort 5",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "ef5e863a925e3e6f1d7b7467240ce66072fa941e96f0e2e5ffe2696c8c277ff6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgb_z6.webp": {
+      "description": "lossless, effort 6",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "ef5e863a925e3e6f1d7b7467240ce66072fa941e96f0e2e5ffe2696c8c277ff6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgb_z7.webp": {
+      "description": "lossless, effort 7",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "ef5e863a925e3e6f1d7b7467240ce66072fa941e96f0e2e5ffe2696c8c277ff6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgb_z8.webp": {
+      "description": "lossless, effort 8",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "ef5e863a925e3e6f1d7b7467240ce66072fa941e96f0e2e5ffe2696c8c277ff6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgb_z9.webp": {
+      "description": "lossless, effort 9",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "ef5e863a925e3e6f1d7b7467240ce66072fa941e96f0e2e5ffe2696c8c277ff6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgba_exact.webp": {
+      "description": "lossless, exact (keeps RGB under transparent pixels)",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "d30dd0663eec38548d6d5945049e58673c20f70a65beb4d3b58db2e6e2fed8ec",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgba_z0.webp": {
+      "description": "lossless with alpha, effort 0",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "7666e41985958a67537a927c93463de1ea097439b45b5ad9aa818af4cacec9e4",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgba_z1.webp": {
+      "description": "lossless with alpha, effort 1",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "c389284c190578d473f2a7b0120c9a9603a1591c48605853ca3ec3deff326c5f",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgba_z2.webp": {
+      "description": "lossless with alpha, effort 2",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "c389284c190578d473f2a7b0120c9a9603a1591c48605853ca3ec3deff326c5f",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgba_z3.webp": {
+      "description": "lossless with alpha, effort 3",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "c389284c190578d473f2a7b0120c9a9603a1591c48605853ca3ec3deff326c5f",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgba_z4.webp": {
+      "description": "lossless with alpha, effort 4",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "c389284c190578d473f2a7b0120c9a9603a1591c48605853ca3ec3deff326c5f",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgba_z5.webp": {
+      "description": "lossless with alpha, effort 5",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "c389284c190578d473f2a7b0120c9a9603a1591c48605853ca3ec3deff326c5f",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgba_z6.webp": {
+      "description": "lossless with alpha, effort 6",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "c389284c190578d473f2a7b0120c9a9603a1591c48605853ca3ec3deff326c5f",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgba_z7.webp": {
+      "description": "lossless with alpha, effort 7",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "c389284c190578d473f2a7b0120c9a9603a1591c48605853ca3ec3deff326c5f",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgba_z8.webp": {
+      "description": "lossless with alpha, effort 8",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "963a324603b9666a628244ad23472b9b241a6c117689bb17df6b9f1945161477",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossless_rgba_z9.webp": {
+      "description": "lossless with alpha, effort 9",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "963a324603b9666a628244ad23472b9b241a6c117689bb17df6b9f1945161477",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_100x75_m0.webp": {
+      "description": "lossy, encoder method 0",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "8d58297015a3dbce4fed61d6e8fb538ca252d00e01f71f5b0d29658124c6456b",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_100x75_m3.webp": {
+      "description": "lossy, encoder method 3",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "118e043f2bf4adf4dd2fed24c9f326c80598d68f9bc8b04b069a836a8ae37a67",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_100x75_m6.webp": {
+      "description": "lossy, encoder method 6",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "edd967bc4bebb9c473b03fa21b3a368b8527976ca57fd202a38c1910a50652c3",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_100x75_q0.webp": {
+      "description": "lossy 100x75 q0",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "e145186d6dc9c1bfc74e11612f5eca0f859dea5f8b10eff5162c8e32c9e705b9",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_100x75_q100.webp": {
+      "description": "lossy 100x75 q100",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "86da6fcd53ff301d6113452a6ec535632eb6f3136f9ea4a3c87d2d8286eebbb7",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_100x75_q50.webp": {
+      "description": "lossy 100x75 q50",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "f801529ca063f8e4c150c914974d3a9c3efcc9ad22416d88c9dfeea0506c4b8e",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_15x17_q0.webp": {
+      "description": "lossy 15x17 q0",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "5057e9b8be307c8fceb2123d7b82bf7a492eb3ce1b3624d53aa62f3c1ce14841",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_15x17_q100.webp": {
+      "description": "lossy 15x17 q100",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "70db081ff69a2c2d11ae5cef95cd07f44b6307593e6299c3dd5f9b7149c05227",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_15x17_q50.webp": {
+      "description": "lossy 15x17 q50",
+      "width": 15,
+      "height": 17,
+      "frames": [
+        {
+          "sha256": "5005348181374be1494e44561e2489923a95541d2453023dd668793ceabd29d7",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_1x1_q0.webp": {
+      "description": "lossy 1x1 q0",
+      "width": 1,
+      "height": 1,
+      "frames": [
+        {
+          "sha256": "7abc2d2c619f4f3e0be1b1602b13d94b845760a8a61f555ec0105a9997e8d8c9",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_1x1_q100.webp": {
+      "description": "lossy 1x1 q100",
+      "width": 1,
+      "height": 1,
+      "frames": [
+        {
+          "sha256": "8222c2def7cf13a69139d8d2fedbe436b89337293fb7025308d5b070c7209e7b",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_1x1_q50.webp": {
+      "description": "lossy 1x1 q50",
+      "width": 1,
+      "height": 1,
+      "frames": [
+        {
+          "sha256": "867fa7bfea0882de1c4b7f844646141db249eb67c057e3b0f5aaaed3795ca910",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_33x65_q0.webp": {
+      "description": "lossy 33x65 q0",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "3be33abb01707aa76fd0caeec5adc0c9e837badd76c9987293c3ffe70790164e",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_33x65_q100.webp": {
+      "description": "lossy 33x65 q100",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "c76fe9535e260eb98212817b398c43699ba7b914fff67a42b5edbf671f584e8b",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/lossy_33x65_q50.webp": {
+      "description": "lossy 33x65 q50",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "76e8fb3e9ced48f605b855c399e36b6a01cb13e5e5b850847a9cf1ee0550675d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/penguin_lossless.webp": {
+      "description": "transparent picture, lossless",
+      "width": 200,
+      "height": 200,
+      "frames": [
+        {
+          "sha256": "124ccd1f56656ab44666c1eb63d3de63801c7a8ff956fcb0c4ba3b59224362da",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/penguin_lossy_alpha.webp": {
+      "description": "transparent picture, lossy + lossless alpha",
+      "width": 200,
+      "height": 200,
+      "frames": [
+        {
+          "sha256": "326a22c542d5c9afcedc3bb1103778f668de869b4a217fc3a01ec9967157a8d4",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/penguin_lossy_alpha_q30.webp": {
+      "description": "lossy + quantized alpha (preprocessing flag)",
+      "width": 200,
+      "height": 200,
+      "frames": [
+        {
+          "sha256": "1c2565b9ae32577afafb7b5ec11539a0d68f0a11b89910bbc715fff6b8d08ee4",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/photo_lossless.webp": {
+      "description": "photograph, lossless",
+      "width": 256,
+      "height": 192,
+      "frames": [
+        {
+          "sha256": "9ebd0f049570284e897fcd0a08bb37d03af53e2e1b65bb46c82e7a2dad071865",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/photo_lossy.webp": {
+      "description": "photograph, lossy q80",
+      "width": 320,
+      "height": 247,
+      "frames": [
+        {
+          "sha256": "bfaca0ee9c2b5e90b5ce0f830d4336a0f3c80c6342c1809d34718b3371dc56e9",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/photo_lossy_q5.webp": {
+      "description": "photograph, lossy q5 (strong loop filter)",
+      "width": 320,
+      "height": 247,
+      "frames": [
+        {
+          "sha256": "9e0334bf5dcc0651bc30f533643ced401ed211d42603a5bf8316474dd670f3f0",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/preset_drawing_100x75.webp": {
+      "description": "libwebp preset 'drawing' (loop-filter sharpness and strength)",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "f96ed065cf8d2fd720e3db1befec6ed56ddd96da05a09b4d6e4fc5cea0077b6c",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/preset_drawing_33x65.webp": {
+      "description": "libwebp preset 'drawing' (loop-filter sharpness and strength)",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "f3e3a45c03257602f591331e1be17ee6137744ef5906a202986c036a389926f8",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/preset_icon_100x75.webp": {
+      "description": "libwebp preset 'icon' (loop-filter sharpness and strength)",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "3e60704ac04831c23677ba7a7cf355e5258a40198c45116fbb78018249b743b6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/preset_icon_33x65.webp": {
+      "description": "libwebp preset 'icon' (loop-filter sharpness and strength)",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "60c437d326ab5eaa1dde00300d276884136526ba432d8488dca44da389efd16e",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/preset_photo_100x75.webp": {
+      "description": "libwebp preset 'photo' (loop-filter sharpness and strength)",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "0b7574de00faad450819d95a0a87233e31e5368979bbcd791a14b2e9d461ad3c",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/preset_photo_33x65.webp": {
+      "description": "libwebp preset 'photo' (loop-filter sharpness and strength)",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "36c882abb048f444d22473f145777a12cf1cad733fd188318a2d541cd29c49da",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/preset_picture_100x75.webp": {
+      "description": "libwebp preset 'picture' (loop-filter sharpness and strength)",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "58f98bd2b2dade1c8d37120fed486ea1d468421607624403a3f85287e99e8493",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/preset_picture_33x65.webp": {
+      "description": "libwebp preset 'picture' (loop-filter sharpness and strength)",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "81ee96f8b06158a2075f179dbef664ccaefbfd8166f51d3d9a81dc3907ac3a1b",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/preset_text_100x75.webp": {
+      "description": "libwebp preset 'text' (loop-filter sharpness and strength)",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "3e60704ac04831c23677ba7a7cf355e5258a40198c45116fbb78018249b743b6",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/preset_text_33x65.webp": {
+      "description": "libwebp preset 'text' (loop-filter sharpness and strength)",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "60c437d326ab5eaa1dde00300d276884136526ba432d8488dca44da389efd16e",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_100x75_normal.webp": {
+      "description": "libvpx keyframe, normal filter, loop-filter deltas",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "89ea6196c2ca10946e25969b87a33547148e9fe09bb0325247a7e2ddc2ed87c7",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_100x75_part2.webp": {
+      "description": "libvpx keyframe, 2 DCT partitions",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "160cb6a2352eafa69f0f5feab920c0740270aa968a0cf3397a9de39163e3b08c",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_100x75_part4.webp": {
+      "description": "libvpx keyframe, 4 DCT partitions",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "160cb6a2352eafa69f0f5feab920c0740270aa968a0cf3397a9de39163e3b08c",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_100x75_part8.webp": {
+      "description": "libvpx keyframe, 8 DCT partitions",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "160cb6a2352eafa69f0f5feab920c0740270aa968a0cf3397a9de39163e3b08c",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_100x75_profile1.webp": {
+      "description": "libvpx keyframe, profile 1",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "869fa8009a733588dc0f2c68b367d466ac5ac49a8258199e07cc23c8b0dc871f",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_100x75_profile2.webp": {
+      "description": "libvpx keyframe, profile 2",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "addd61d4bc59c80fc5fb11273e1a595fc811fd32d1b31fab2f77cc32bfbdce58",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_100x75_profile3.webp": {
+      "description": "libvpx keyframe, profile 3",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "addd61d4bc59c80fc5fb11273e1a595fc811fd32d1b31fab2f77cc32bfbdce58",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_100x75_q0.webp": {
+      "description": "libvpx keyframe, quantizer 0",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "a93e46b663538553f6b1a94010e79fbc9ca3d55c0302359a0bed22796cd0bd4d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_100x75_q4.webp": {
+      "description": "libvpx keyframe, quantizer 4",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "5cb12be130c347380ccf9c0eaaf728024975ef750095f8d7ef3daf43e4ce034f",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_100x75_q63.webp": {
+      "description": "libvpx keyframe, quantizer 63",
+      "width": 100,
+      "height": 75,
+      "frames": [
+        {
+          "sha256": "721c6e0b42c4049ba4a0f022084a149b50476b1624da49af17933c9f9ded8a2d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_33x65_normal.webp": {
+      "description": "libvpx keyframe, normal filter, loop-filter deltas",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "d11d6f10aa792fbd8b33ca3423b5b7df7a13623b6d87a4934be1fd9adc3d71da",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_33x65_part2.webp": {
+      "description": "libvpx keyframe, 2 DCT partitions",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "3b4acb73ee935d49b818a738184b84e3b667ac018fd00d7c4f4f883274166623",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_33x65_part4.webp": {
+      "description": "libvpx keyframe, 4 DCT partitions",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "3b4acb73ee935d49b818a738184b84e3b667ac018fd00d7c4f4f883274166623",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_33x65_part8.webp": {
+      "description": "libvpx keyframe, 8 DCT partitions",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "3b4acb73ee935d49b818a738184b84e3b667ac018fd00d7c4f4f883274166623",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_33x65_profile1.webp": {
+      "description": "libvpx keyframe, profile 1",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "0af67bf5cf653e8932dad1289013ae9022a81ccdb9f8a43a783cf04a2bbf5f31",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_33x65_profile2.webp": {
+      "description": "libvpx keyframe, profile 2",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "6d9005caefcbe85e6febbf28c3e1459e8f6f76a9ac2793a248935732ffb1cf4d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_33x65_profile3.webp": {
+      "description": "libvpx keyframe, profile 3",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "6d9005caefcbe85e6febbf28c3e1459e8f6f76a9ac2793a248935732ffb1cf4d",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_33x65_q0.webp": {
+      "description": "libvpx keyframe, quantizer 0",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "852e0d190a966f8e37ee7655495eb5b2d4d80ad49abd4a2db15a450f57764016",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_33x65_q4.webp": {
+      "description": "libvpx keyframe, quantizer 4",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "9ee93e9d3194cf8c5d5ae80194970f640a609c5d0ef641b34be94a82e8c99a47",
+          "duration": 0
+        }
+      ]
+    },
+    "tests/WolfCurses.Tests/Graphics/Fixtures/WebP/vpx_33x65_q63.webp": {
+      "description": "libvpx keyframe, quantizer 63",
+      "width": 33,
+      "height": 65,
+      "frames": [
+        {
+          "sha256": "71a5f86f02bfe30e83a50786940870312f01e48842c184726573d74b38dea84b",
+          "duration": 0
+        }
+      ]
+    },
+    "media/animated.webp": {
+      "description": "demo media",
+      "width": 540,
+      "height": 540,
+      "frames": [
+        {
+          "sha256": "845b56fb342247068e0d449692d60096a09232cd5da43c2df316c5e55aabf334",
+          "duration": 30
+        },
+        {
+          "sha256": "9fbba1f4b60c3b59e1277206aee9d660487e170e5d697fa0573abdc3753afab4",
+          "duration": 30
+        },
+        {
+          "sha256": "3d6ae2f40a6f76094eb4b5ce2256ce972de7754e6151460322ad0f91859160d7",
+          "duration": 30
+        },
+        {
+          "sha256": "1caf7ad043a717bb2763cd3b22218cb25a3b993f66c4205364e69d57c0c2c016",
+          "duration": 30
+        },
+        {
+          "sha256": "453cec8448ffdaa82fcd48937b56048653e85d94124a5227d1304ffa8d6cbc39",
+          "duration": 30
+        },
+        {
+          "sha256": "0bff1723598d8602b9ac23605eeb3e60471261e1235da633c53f4b91a43afbf7",
+          "duration": 30
+        },
+        {
+          "sha256": "287a6a326f1a9fe17e20598cfa821145994c00a253cf3b2c6345dc875c898d02",
+          "duration": 30
+        },
+        {
+          "sha256": "f6c13ab17f0f5c79b1605b36d1af7b9da6f76dc994ec40cd559033fc93ae2c8b",
+          "duration": 30
+        },
+        {
+          "sha256": "f4dffd6213a34c34bd407897e0a876380c7c4afb5dbe7b6dd30888e078a390ca",
+          "duration": 30
+        },
+        {
+          "sha256": "742dbaaf45721a6621df39a6fa00ef50d3a986477380edd6ea68f67ada5cb918",
+          "duration": 30
+        },
+        {
+          "sha256": "fb0f2fbacb74655bb8b3f0ec91580c6528a9f12d316f3bcffef34759be848237",
+          "duration": 30
+        },
+        {
+          "sha256": "aea35a94233fb9046762f77c248dad399467db70ef226d04954705bdceb08f6c",
+          "duration": 30
+        },
+        {
+          "sha256": "147a0d90143d38f00e1a4bcf5abfe15266396916e268956cad9653c73ebab436",
+          "duration": 30
+        },
+        {
+          "sha256": "6b7b75a2f8611082d5b81b58a7aaca90bbe844e39fb06e892ce0e1d25ae2ba3f",
+          "duration": 30
+        },
+        {
+          "sha256": "cfcb4567b4c6e000f24342e7d19a8b71197ac02cd2cb295ca71a376247a62a85",
+          "duration": 30
+        },
+        {
+          "sha256": "791f4821e7c916af284a8c7b5453fc1458e5b87f34ef4354da34229e8ea825c2",
+          "duration": 30
+        },
+        {
+          "sha256": "6634b98a66f301eb3caca9c42dff9698a246b056e0593415496f570c9e9e3b8a",
+          "duration": 30
+        },
+        {
+          "sha256": "884288f6c32b1d51d217742eb5c78af193caf90485c3e20f13784bb9e9891da2",
+          "duration": 30
+        },
+        {
+          "sha256": "ea12f7614b60f3747e5e7fe5bed7a51f85824bc18785ca8f160d97922e4b3c7f",
+          "duration": 30
+        },
+        {
+          "sha256": "7d13f06ee53c876206307186b9c6ffb824fadc6a8d44ccd42cd075715ad91438",
+          "duration": 30
+        },
+        {
+          "sha256": "7deba6ed0ba9d973a947f11d37a18db6df966d5efeac81374ef422a2e7bb1598",
+          "duration": 30
+        },
+        {
+          "sha256": "96c59933c289b4916b4093e78ab90a5eb1522c9e62e48eb0b691ffa76cb20206",
+          "duration": 30
+        },
+        {
+          "sha256": "3e431658085dfc722c520353f940ae7cd96ab1bcee0cfe19b3da0f445651302b",
+          "duration": 30
+        },
+        {
+          "sha256": "cd64df87a9a6d2d5a63cec7dfb9f40c754c0173d5bd3f6c332b75b00759d576c",
+          "duration": 30
+        },
+        {
+          "sha256": "b69d4dac4571c66c7fc38a96e0e4862ca6732c9e09bc564ec308d3f3b071402e",
+          "duration": 30
+        },
+        {
+          "sha256": "882556db74c55908bbde5edfb2950893f40adc17e200a316b03c42338305dddf",
+          "duration": 30
+        },
+        {
+          "sha256": "411fd699ee7d44aaf755e567959ddf79eb57e8445d66650abba672fc8fa63f2b",
+          "duration": 30
+        },
+        {
+          "sha256": "355eb7bdc34afe837d1f0452edf3c6c817cb62fb83890635472a883b0798d7c1",
+          "duration": 30
+        },
+        {
+          "sha256": "8d14f8f7c46c9642365319c8e33ae1c464b9bcf1b691dd09c7ab87de047fba69",
+          "duration": 30
+        },
+        {
+          "sha256": "da16abc2802c352edfaa0f6a1f0b4b30596275a6361e25e040211d39ca2c9b7e",
+          "duration": 30
+        },
+        {
+          "sha256": "02699a428e46ccfed8216c5b321ed944858816715bf608df6b9872e7c563cb1d",
+          "duration": 30
+        },
+        {
+          "sha256": "e8893cdd4f6bbe2d58a50690a836bc31d754900dbb01987aee642f46c1b02a9d",
+          "duration": 30
+        },
+        {
+          "sha256": "552c3fbea921ec9aff4f4079df562e472732f7a248ef8c5b6224336c8ed69fc8",
+          "duration": 30
+        },
+        {
+          "sha256": "e77a3c86aa13478e55ccb150647d1901befeb91966d5ea3b5e8a0716c9c01173",
+          "duration": 30
+        },
+        {
+          "sha256": "4dee004b9a4ff3054eb73b7668f2c17495b90b5a6aff4e95d287d89f98f3eff7",
+          "duration": 30
+        },
+        {
+          "sha256": "5bc76f60c85d80c6d304b2aac3c3a8faa0601b0120542dae0f02e51ac1b44126",
+          "duration": 30
+        },
+        {
+          "sha256": "c750e3e4860350751b6af9b7ff38b8200f271ccda205f0bb58da2520a77808c5",
+          "duration": 30
+        },
+        {
+          "sha256": "88f01653516ae13225fb40c2f51ed0204068dcdf0f3be83092375076991cd266",
+          "duration": 30
+        },
+        {
+          "sha256": "fbf2ceb200b77d793e1ff0c704671e2197a8a8f3ba212236ea6475668ff1c5e1",
+          "duration": 30
+        },
+        {
+          "sha256": "b63f636ec521f1b53a9a3430ba52b8ff96118c530f5f716ce274d624b2f3f6eb",
+          "duration": 30
+        },
+        {
+          "sha256": "e031a69d1f82f8e3a725a84287624c5a8a52dab384ea5f58741ec46bbffafea7",
+          "duration": 30
+        },
+        {
+          "sha256": "cf2684d97888ef2a88b74d4d13061ce70cfa7af49a979a9b38dada8e0c8c038d",
+          "duration": 30
+        },
+        {
+          "sha256": "9b08ed71f1a20258a05e3e3d1e7cd517051656d7507336c9dc03df7933aab458",
+          "duration": 30
+        },
+        {
+          "sha256": "c0cce2fea693de97b9cc382cb14dfc9f68b05281a18923cf35a38427368e0adb",
+          "duration": 30
+        },
+        {
+          "sha256": "f6a4bcdbb0adc12bae1c9855046129ccb43df1cea00aa673a661d6a2ff19c255",
+          "duration": 30
+        },
+        {
+          "sha256": "3ded09dcbe26a71f34a301a2a364fde07c78c16125867aaaacb518a41b9bbc33",
+          "duration": 30
+        },
+        {
+          "sha256": "edd2e4a67c9ff3518ec4e1308ee761c068df7cb1e6157a95e1b32f82e6ae016d",
+          "duration": 30
+        },
+        {
+          "sha256": "71e76b626f8e6d1e6a1e49edb811a1c1f6c42c76fd72dc6aeebd6587bd08019f",
+          "duration": 30
+        },
+        {
+          "sha256": "a067961c4f1756e726e369a2509f3b54a6bd0b0b656582bc2373251938dcdbd0",
+          "duration": 30
+        },
+        {
+          "sha256": "5bf165238cfb75a90d577a6e13cec56ef539f9dbc7760e1fdc27812ffe961e93",
+          "duration": 30
+        },
+        {
+          "sha256": "318cf6cd1fe8af51fbbd0233a43d09c17ac4e10fe15341af090634e92c2347ee",
+          "duration": 30
+        },
+        {
+          "sha256": "02534b193a608cc9ba3b6027b2de60642a311522d72f27d53ef68e7c82cd71f7",
+          "duration": 30
+        },
+        {
+          "sha256": "bfc58265062ef445195c184d52d69ea2e7b258f87488b33df5a11c3bcd5bf25f",
+          "duration": 30
+        },
+        {
+          "sha256": "6731e1d0424321cc33cab4f40c2df4c465442c35d8f0430a5b031c553929bb8d",
+          "duration": 30
+        },
+        {
+          "sha256": "5fc5ff6b1180f53973dfd1dd54ed83463468639df0125508910036c45f8143ca",
+          "duration": 30
+        },
+        {
+          "sha256": "4fb77c3e869f3aedbd0519433fcf95eedac2a9419edfa8672ed3c3f1b381802b",
+          "duration": 30
+        },
+        {
+          "sha256": "eecd0dcc45787b58f14b27801fa00b000cd990f79b30948beddb7df24f2aa5b5",
+          "duration": 30
+        },
+        {
+          "sha256": "c153da7865d8319c490610da8227cdd5d620705592cefad157d49e120439d417",
+          "duration": 30
+        },
+        {
+          "sha256": "0dc71a656e44873f3e2b9889e960868d39e9f82659433a3eeb6e2e6c0297d288",
+          "duration": 30
+        },
+        {
+          "sha256": "82d0bd42321ddceed931fbe9aa9bc8f84c7f73ac07f26baecc692f57d00518c5",
+          "duration": 30
+        },
+        {
+          "sha256": "0819fbbc46fc7318e459be338070779502cf700415eeda40f03b7da1ac6d4a38",
+          "duration": 30
+        },
+        {
+          "sha256": "360fe4ff646732fe3107d8431d89e97854b66f3ab74eb52a864b52276de84489",
+          "duration": 30
+        },
+        {
+          "sha256": "2200c6ffeea751fe8c5075da75bbc3e079eb59708031400f7994b7e3e1ef318c",
+          "duration": 30
+        },
+        {
+          "sha256": "fc7cfad581d450b12be6c38373b0c3b393c512325df33bcfb1ecddcd67b82d5b",
+          "duration": 30
+        },
+        {
+          "sha256": "83a4121f64b018a99abe042041c32fbdb954f692d0a86f8a4379ce93dcc86f71",
+          "duration": 30
+        },
+        {
+          "sha256": "824aa0eed9601f45162e641dde5893c44d54abf3512fc3356274d749bf0f118c",
+          "duration": 30
+        },
+        {
+          "sha256": "1809dd7a74bf9b3aa276a2742be48c828b5730346333310747d59b947904efbb",
+          "duration": 30
+        },
+        {
+          "sha256": "382f34c244f9b93a082777f5d03a1e21f9fcd2f8a7c8bb47028caa6415e56b3a",
+          "duration": 30
+        },
+        {
+          "sha256": "e35797e689751de90f5308116381a0b3b75e161bb929743917ce0b15630d17d4",
+          "duration": 30
+        },
+        {
+          "sha256": "319e119341bcef27392061539ab5c69c9695d2c86abbe3ad4038d16f4e5c4c1b",
+          "duration": 30
+        },
+        {
+          "sha256": "60b207a5f349cf275fd481746f0aa12f92cc65a56f497483c49fab4e2991e808",
+          "duration": 30
+        },
+        {
+          "sha256": "279537f2368f1b185984a8f67f3177e1ea52f7d9f0de4b22aa30263b4241383e",
+          "duration": 30
+        },
+        {
+          "sha256": "1ba11be7e497e8e4eaa554cad5a5b0d4986329b83d9f391ffea6ce6d68d60842",
+          "duration": 30
+        },
+        {
+          "sha256": "f57808bd1261ac19d2f623ad7bfd61c5c52b5f10180f5e8b2d8fbb76e2233a44",
+          "duration": 30
+        },
+        {
+          "sha256": "8aff45c5687a09819b724002f6eb9d63c044540bc11d9fae2149d5a0db51d6c8",
+          "duration": 30
+        },
+        {
+          "sha256": "5c508b60fc5ce548ed9e4c20f922bdbfcbb07898c4bee5c018d31f3883f1e20b",
+          "duration": 30
+        },
+        {
+          "sha256": "dbc100fe65c9d922a81d6194f4d8b76e42490abd8b258fca0d32908f61b93746",
+          "duration": 30
+        },
+        {
+          "sha256": "5b818220405831df4b5a14f34592d7147bd36d429dd1cf75d5d28c5bdbc55f26",
+          "duration": 30
+        },
+        {
+          "sha256": "b2b0f8e769cb70ff2b5b263137b8cdfd8a17f5602fcc76e7b73525aca2fe6923",
+          "duration": 30
+        },
+        {
+          "sha256": "2713afa8bb8b8e03c6b57c2b1dca7dc9321457bc124a8f2a12be6d153e3e3197",
+          "duration": 30
+        },
+        {
+          "sha256": "45ff465104c15b966c0ce6a4dd31984d7e6eee3d8ba4bd7fd32323746a12dbf5",
+          "duration": 30
+        },
+        {
+          "sha256": "4903ff06593d821543edfa1e6117982d11ca2c6432df008a52fbc1c5385ce808",
+          "duration": 30
+        },
+        {
+          "sha256": "099fbd9a2b2e9e587f6c99f073f615156697a903ebe9d7847c612acbeb07d2c0",
+          "duration": 30
+        },
+        {
+          "sha256": "86f1094123bb5419a512168edb405a7ad5fd2533497fcafedeaec8fcd0a20f6c",
+          "duration": 30
+        },
+        {
+          "sha256": "ad5416b15eab452a37fe9fa54679d8ecf1cdd026f019f7e1b05511a2f5a9f0ef",
+          "duration": 30
+        },
+        {
+          "sha256": "435c65ca7149b260daeb0ff27b013b48b5f3b7a2ebb4d36e153cec495682ef84",
+          "duration": 30
+        },
+        {
+          "sha256": "046925fc38158991a4935a1cc336c74817168130119c871188e6931caa1516ed",
+          "duration": 30
+        },
+        {
+          "sha256": "b835fa6563bf3cf970524cedd4b2cc219829e122892404a09a302909bf735d94",
+          "duration": 30
+        },
+        {
+          "sha256": "643647916c77122794a6186083df8d15115488f6691405e74d0f221fd619fd0c",
+          "duration": 30
+        },
+        {
+          "sha256": "e1a57498401762168d0684b82c9fd6e3a772d65ae2a4d8c710a9a407d592eb57",
+          "duration": 30
+        },
+        {
+          "sha256": "5360f37439012af0b333052a08e4eec31ee0b68136c9fac18a0ddd251e673dce",
+          "duration": 30
+        }
+      ]
+    },
+    "media/image_005.webp": {
+      "description": "demo media",
+      "width": 400,
+      "height": 301,
+      "frames": [
+        {
+          "sha256": "d06797de8b764c392270ae7eee6eca0b16aa745bd9ae0124776602641e82a998",
+          "duration": 0
+        }
+      ]
+    },
+    "media/image_006.webp": {
+      "description": "demo media",
+      "width": 386,
+      "height": 395,
+      "frames": [
+        {
+          "sha256": "708c7905ecf2dfda98a023edbc9022a51967aa5f72bb30922966f97f2c120d40",
+          "duration": 0
+        }
+      ]
+    }
+  }
+}

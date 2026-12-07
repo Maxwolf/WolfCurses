@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Not what decodes the images here: WolfCurses decodes PNG, JPEG and GIF itself, and every picture this app
+    <!-- Not what decodes the images here: WolfCurses decodes PNG, JPEG, GIF and WebP itself, and every picture this app
          shows goes through those built-in decoders, which is the point of leaving it that way. This reference stays so
          that Graphics/StbImageDecoder.cs keeps compiling — it is the worked example of the thirty-line adapter the
          IImageDecoder seam takes, and the library's own "unsupported format" message points at it. Program.Main has
@@ -26,6 +26,7 @@
     <None Include="..\..\media\*.jpg" Link="images\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\media\*.png" Link="images\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\media\*.gif" Link="images\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\media\*.webp" Link="images\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

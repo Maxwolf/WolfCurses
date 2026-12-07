@@ -400,7 +400,7 @@ namespace WolfCurses.Demo
             FileDialog.OpenFile(
                 SimUnit,
                 AppContext.BaseDirectory,
-                new[] {".jpg", ".jpeg", ".png", ".bmp", ".gif"},
+                new[] {".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp"},
                 path =>
                 {
                     UserData.SelectedPath = path;

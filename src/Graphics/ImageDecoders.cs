@@ -7,10 +7,10 @@ namespace WolfCurses.Graphics
 {
     /// <summary>
     ///     Holds the process-wide <see cref="IImageDecoder" /> used whenever an <see cref="AnsiImage" /> is created
-    ///     without an explicit decoder. It starts as <see cref="BuiltInImageDecoder" />, so PNG, JPEG and GIF load with
+    ///     without an explicit decoder. It starts as <see cref="BuiltInImageDecoder" />, so PNG, JPEG, GIF and WebP load with
     ///     no set-up at all and most applications never touch this class.
     ///     <para>
-    ///         Assign here to replace that: a faster decoder, one that handles a format outside those three, or simply
+    ///         Assign here to replace that: a faster decoder, one that handles a format outside those four, or simply
     ///         the imaging library an application already has, so images are not decoded two different ways in one
     ///         process. Do it once at start-up, before the first image is loaded.
     ///     </para>

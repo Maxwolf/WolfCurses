@@ -15,7 +15,7 @@ namespace WolfCurses.Games.Cards
     ///         public domain by its author — the picture cards and jokers originate in Byron Knoll's public-domain
     ///         set and the backs from openclipart.org. No attribution is required; it is here because where art came
     ///         from is worth being able to look up. <b>Only the <c>pngs</c> folders of that repository are usable:
-    ///         the SVGs are the source of truth there, and this library decodes PNG, JPEG and GIF and says so
+    ///         the SVGs are the source of truth there, and this library decodes PNG, JPEG, GIF and WebP and says so
     ///         plainly about anything else.</b> The same rule that made only <c>SmallPng/</c> usable for the chess
     ///         pieces.
     ///     </para>

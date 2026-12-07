@@ -69,7 +69,7 @@ namespace WolfCurses.Demo.Screens
             // Loading is deliberately incapable of throwing, so the try/catch that used to wrap this line could
             // never fire, and a file that would not decode drew the magenta checkerboard with nothing whatsoever
             // saying why. The .bmp the file browser offers is the everyday way to get here, the built-in decoders
-            // reading PNG, JPEG and GIF and nothing else. IsError is the question; Error is the answer.
+            // reading PNG, JPEG, GIF and WebP and nothing else. IsError is the question; Error is the answer.
             var image = AnsiImage.FromFile(path);
             var options = DemoImages.FitOptions();
 

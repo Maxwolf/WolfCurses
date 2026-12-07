@@ -37,7 +37,7 @@ namespace WolfCurses.Tests.Graphics
             // trade a good error for a mystery, which is not the trade being made.
             var image = AnsiImage.FromStream(new MemoryStream([1, 2, 3, 4]));
 
-            Assert.Contains("PNG, JPEG or GIF", image.Error.Message, StringComparison.Ordinal);
+            Assert.Contains("PNG, JPEG, GIF or WebP", image.Error.Message, StringComparison.Ordinal);
             Assert.Contains("ImageDecoders.Default", image.Error.Message, StringComparison.Ordinal);
         }
 

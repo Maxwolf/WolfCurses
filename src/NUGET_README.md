@@ -4,7 +4,7 @@
 
 Windows and forms, menus, dialogs, file pickers, progress bars and graphs, plus images, sprites and animation, drawn in the terminal with real pixels where the terminal supports them.
 
-**Zero dependencies.** PNG, JPEG and GIF decoding included.
+**Zero dependencies.** PNG, JPEG, GIF and WebP decoding included.
 
 ![The DVD logo bouncing over a photograph drawn as real sixel pixels, with a live fps readout](https://raw.githubusercontent.com/Maxwolf/WolfCurses/master/docs/demo-sprite-basic.gif)
 
@@ -91,7 +91,7 @@ Forms (dialogs, prompts) derive from `Form<TData>` and attach to their parent wi
 
 Each of these has a fuller write-up with code in the [main README](https://github.com/Maxwolf/WolfCurses).
 
-**[Images in the terminal](https://github.com/Maxwolf/WolfCurses#images-in-the-terminal).** Decode a PNG, JPEG or GIF and drop it into your window's output like any other string:
+**[Images in the terminal](https://github.com/Maxwolf/WolfCurses#images-in-the-terminal).** Decode a PNG, JPEG, GIF or WebP and drop it into your window's output like any other string:
 
 ```csharp
 // Decode and render ONCE, then cache. A window renders every tick.

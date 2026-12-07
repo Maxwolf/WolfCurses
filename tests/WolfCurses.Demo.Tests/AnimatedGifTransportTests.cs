@@ -101,6 +101,32 @@ namespace WolfCurses.Demo.Tests
             Assert.True(FrameNumber(game) > 0, "the screen did not say which frame it was on:" + game.Describe());
         }
 
+        [Fact]
+        public void FSwitchesToTheSameAnimationAsWebPAndPlaysEveryFrame()
+        {
+            // media/animated.webp is the GIF's 91 frames re-encoded, so the switch should land on a playing
+            // animation of the same length, decoded by the WebP decoder rather than the GIF one. The title is what
+            // says which, and the "/91" is what says the WebP's ANMF walk found every frame.
+            using var game = Playing();
+
+            game.PressChar('f', ConsoleKey.F);
+            for (var attempt = 0; attempt < 600 && !(game.Screen.Contains("Animated WebP", StringComparison.Ordinal) &&
+                                                     FrameNumber(game) >= 0); attempt++)
+            {
+                game.Tick(4);
+                Thread.Sleep(10);
+            }
+
+            var screen = game.Screen;
+            Assert.Contains("Animated WebP", screen, StringComparison.Ordinal);
+            Assert.Contains("media/animated.webp", screen, StringComparison.Ordinal);
+            Assert.True(FrameNumber(game) >= 0, "the WebP never finished loading:" + Environment.NewLine + screen);
+            Assert.Contains("/91 ", screen, StringComparison.Ordinal);
+
+            // F is printable, so like SPACE it must not be left in the echoed prompt.
+            Assert.Equal(string.Empty, game.App.InputManager.InputBuffer);
+        }
+
         /// <summary>Opens the GIF screen and waits out the load, which renders every frame up front.</summary>
         /// <returns>The running demo, playing.</returns>
         private static DrivenDemoApp Playing()

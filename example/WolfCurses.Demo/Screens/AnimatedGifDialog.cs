@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text;
 using WolfCurses.Graphics;
 using WolfCurses.Graphics.Decoding;
@@ -51,6 +52,14 @@ namespace WolfCurses.Demo.Screens
     ///         <c>DecodeFrames</c> walk is lazy and reads its bytes eagerly, so the file is closed the instant the walk
     ///         is set up and only the in-memory cursor is carried from tick to tick.
     ///     </para>
+    ///     <para>
+    ///         <b>F swaps the same animation between GIF and WebP</b>: <c>media/animated.webp</c> is this GIF's 91
+    ///         frames re-encoded as lossy WebP, at the same 30ms a frame. Everything after the decoder is shared, so the
+    ///         switch is a side-by-side of the two built-in decoders on one picture: the "cached in" figure moves by
+    ///         what the decode costs (lossy WebP does more arithmetic per pixel than GIF's palette lookups), and the
+    ///         picture should look the same give or take the lossy encoding. The screen is still named for the GIF
+    ///         because the menu entry and its number are older than the WebP decoder.
+    ///     </para>
     /// </summary>
     [ParentWindow(typeof (DemoWindow))]
     public sealed class AnimatedGifDialog : Form<DemoWindowInfo>
@@ -65,6 +74,10 @@ namespace WolfCurses.Demo.Screens
         ///         is a decision about playing an animation, and a decoder cannot see one being played.
         ///     </para>
         /// </summary>
+        /// <remarks>
+        ///     WebP stores delays in whole milliseconds rather than hundredths, but browsers floor near-zero WebP
+        ///     delays the same way, so the one rule serves both formats.
+        /// </remarks>
         private static readonly TimeSpan _fastFrameThreshold = TimeSpan.FromMilliseconds(20);
 
         /// <summary>What a frame declaring no meaningful delay is shown for instead.</summary>
@@ -171,13 +184,25 @@ namespace WolfCurses.Demo.Screens
         // Loading state. A non-null cursor means frames are still being rendered and playback has not begun; the two
         // lists accumulate what is finished, and are published to _slides/_delays in one go when the walk runs out. All
         // of it is null once loading is over, so nothing here outlives the wait at the door.
-        private IEnumerator<GifFrame> _loadCursor;
+        private IEnumerator<(PixelBuffer Image, TimeSpan Delay)> _loadCursor;
         private List<TimeSpan> _loadDelays;
         private AnsiImageOptions _loadOptions;
         private IImageRenderer _loadRenderer;
         private List<string> _loadSlides;
         private int _loadTotal;
         private TimeSpan _loadWork;
+
+        /// <summary>Whether F has switched playback to <c>media/animated.webp</c> rather than the GIF.</summary>
+        private bool _playWebp;
+
+        /// <summary>The file being played.</summary>
+        private string SourcePath => _playWebp ? DemoImages.AnimatedWebpPath : DemoImages.AnimatedGifPath;
+
+        /// <summary>The file being played, as the screen names it.</summary>
+        private string SourceLabel => _playWebp ? "media/animated.webp" : "media/animated.gif";
+
+        /// <summary>The screen's title line, which says which format is playing.</summary>
+        private string Title => _playWebp ? "Animated WebP" : "Animated GIF";
 
         /// <summary>Initializes a new instance of the <see cref="AnimatedGifDialog" /> class.</summary>
         /// <param name="window">The parent window.</param>
@@ -192,7 +217,8 @@ namespace WolfCurses.Demo.Screens
             base.OnFormPostCreate();
 
             ParentWindow.PromptText =
-                "SPACE pauses, LEFT/RIGHT step a frame, HOME rewinds, TAB switches renderer, ENTER or ESC leaves";
+                "SPACE pauses, LEFT/RIGHT step a frame, HOME rewinds, TAB switches renderer, F switches GIF/WebP, " +
+                "ENTER or ESC leaves";
 
             // Nothing is registered with RestartOnActivate, and that is the difference a clock makes: a pacer
             // coming back from a modal owes every period that fell due while it was up and would take them all at
@@ -233,6 +259,7 @@ namespace WolfCurses.Demo.Screens
                     _index = 0;
                     return;
                 case ConsoleKey.Tab:
+                case ConsoleKey.F:
                     break;
                 default:
                     return;
@@ -248,7 +275,17 @@ namespace WolfCurses.Demo.Screens
             // there is nothing to reuse — switching means rendering all of them again, and re-decoding the file to do
             // it. Before the load was broken up this stopped the screen dead for about two seconds on sixel; now the
             // same work runs a slice per tick and the progress bar fills through it.
-            _renderer.Toggle();
+            // F is printable, so like SPACE it is scrubbed from the input buffer it also landed in.
+            if (key == ConsoleKey.F)
+            {
+                _playWebp = !_playWebp;
+                SimUnit?.InputManager?.ClearBuffer();
+            }
+            else
+            {
+                _renderer.Toggle();
+            }
+
             BeginLoad();
         }
 
@@ -299,7 +336,7 @@ namespace WolfCurses.Demo.Screens
 
             var sb = new StringBuilder();
             sb.AppendLine();
-            sb.AppendLine("Animated GIF  —  media/animated.gif on loop");
+            sb.AppendLine($"{Title}  —  {SourceLabel} on loop");
             sb.AppendLine($"{_counter.Describe()} | {_renderer.Describe()} | " +
                           $"frame {_index + 1}/{_slides.Length} | " +
                           $"{(_clock.IsRunning ? "playing" : "PAUSED")} | " +
@@ -355,7 +392,7 @@ namespace WolfCurses.Demo.Screens
         {
             var sb = new StringBuilder();
             sb.AppendLine();
-            sb.AppendLine("Animated GIF  —  media/animated.gif");
+            sb.AppendLine($"{Title}  —  {SourceLabel}");
             sb.AppendLine();
             sb.AppendLine("Decoding every frame and rendering it up front — the wait at the door.");
             sb.AppendLine();
@@ -383,10 +420,10 @@ namespace WolfCurses.Demo.Screens
             _loadWork = TimeSpan.Zero;
             _loadTime = TimeSpan.Zero;
 
-            if (!File.Exists(DemoImages.AnimatedGifPath))
+            if (!File.Exists(SourcePath))
             {
-                _error = $"{DemoImages.AnimatedGifPath} was not found." + Environment.NewLine +
-                         "The project copies media/*.gif next to the executable; try rebuilding.";
+                _error = $"{SourcePath} was not found." + Environment.NewLine +
+                         "The project copies media/ next to the executable; try rebuilding.";
                 return;
             }
 
@@ -399,8 +436,7 @@ namespace WolfCurses.Demo.Screens
 
             try
             {
-                using var stream = File.OpenRead(DemoImages.AnimatedGifPath);
-                var decoder = new GifDecoder();
+                using var stream = File.OpenRead(SourcePath);
 
                 // The bar needs a denominator, and a GIF only gives up its frame count at the very end. CountFrames
                 // walks the block framing to get it without decoding a pixel — microseconds — then the stream is rewound
@@ -409,13 +445,27 @@ namespace WolfCurses.Demo.Screens
                 // the moment the walk is set up — the cursor holds the bytes, not the handle, and rides from tick to
                 // tick. The "not a GIF" and "too large" checks run here, inside the using, exactly as the decoder
                 // documents; damage found deeper in the file surfaces later, from MoveNext, and is caught there.
-                _loadTotal = decoder.CountFrames(stream);
-                stream.Position = 0;
-                _loadCursor = decoder.DecodeFrames(stream).GetEnumerator();
+                // A WebP's frame count is the number of ANMF chunks, read off the RIFF framing just as cheaply. Each
+                // decoder hands frames over as its own type; past this point only the picture and its delay matter,
+                // and the projection keeps the walk lazy, since DecodeFrames has already run its eager checks.
+                if (_playWebp)
+                {
+                    var decoder = new WebpDecoder();
+                    _loadTotal = decoder.CountFrames(stream);
+                    stream.Position = 0;
+                    _loadCursor = decoder.DecodeFrames(stream).Select(f => (f.Image, f.Delay)).GetEnumerator();
+                }
+                else
+                {
+                    var decoder = new GifDecoder();
+                    _loadTotal = decoder.CountFrames(stream);
+                    stream.Position = 0;
+                    _loadCursor = decoder.DecodeFrames(stream).Select(f => (f.Image, f.Delay)).GetEnumerator();
+                }
             }
             catch (Exception ex) when (ex is InvalidDataException or NotSupportedException or IOException)
             {
-                FailLoad("media/animated.gif could not be decoded." + Environment.NewLine + ex.Message);
+                FailLoad($"{SourceLabel} could not be decoded." + Environment.NewLine + ex.Message);
             }
         }
 
@@ -453,7 +503,7 @@ namespace WolfCurses.Demo.Screens
                 // Damage discovered mid-walk surfaces here rather than from the call that started the load. Caught for
                 // the same reason the initial checks are: in a text UI the console is the screen, so an unhandled
                 // exception paints its stack trace over the interface it escaped from.
-                FailLoad("media/animated.gif could not be decoded." + Environment.NewLine + ex.Message);
+                FailLoad($"{SourceLabel} could not be decoded." + Environment.NewLine + ex.Message);
                 return;
             }
 
@@ -468,7 +518,7 @@ namespace WolfCurses.Demo.Screens
             _slides = _loadSlides.ToArray();
             _delays = _loadDelays.ToArray();
             if (_slides.Length == 0)
-                _error = "media/animated.gif carries no frames.";
+                _error = $"{SourceLabel} carries no frames.";
 
             // Built the arrays before this drops the lists it built them from.
             DisposeCursor();

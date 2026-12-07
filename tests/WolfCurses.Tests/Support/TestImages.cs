@@ -36,6 +36,17 @@ namespace WolfCurses.Tests.Support
         public static string Media(string fileName) =>
             MediaFolder == null ? null : Path.Combine(MediaFolder, fileName);
 
+        /// <summary>
+        ///     Absolute path to the WebP fixtures and their libwebp manifest, which live in the test project rather than
+        ///     in <c>media/</c> because they are test data and not pictures anyone is meant to look at.
+        /// </summary>
+        public static string WebpFixtureFolder =>
+            RepoRoot == null ? null : Path.Combine(RepoRoot, "tests", "WolfCurses.Tests", "Graphics", "Fixtures", "WebP");
+
+        /// <summary>Resolves a WebP fixture by name, such as <c>anim_handmade.webp</c>.</summary>
+        public static string WebpFixture(string fileName) =>
+            WebpFixtureFolder == null ? null : Path.Combine(WebpFixtureFolder, fileName);
+
         /// <summary>True when the ANSI image fixtures are present and the integration tests can run.</summary>
         public static bool Available => Media("image_001.jpg") is { } path && File.Exists(path);
 

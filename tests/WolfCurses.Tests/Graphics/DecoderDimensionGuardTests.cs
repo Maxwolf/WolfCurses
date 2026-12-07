@@ -24,7 +24,10 @@ namespace WolfCurses.Tests.Graphics
         [InlineData("image_001.jpg", "1280x987")] // progressive JPEG, a different code path in
         [InlineData("cool.gif", "426x318")] // GIF logical screen
         [InlineData("animated.gif", "540x540")] // animated GIF
-        [InlineData("image_004.png", "665x447")] // PNG, so the four are pinned together
+        [InlineData("image_004.png", "665x447")] // PNG
+        [InlineData("image_005.webp", "400x301")] // lossless WebP, sized by its VP8L header
+        [InlineData("image_006.webp", "386x395")] // extended WebP, sized by its VP8X canvas
+        [InlineData("animated.webp", "540x540")] // animated WebP, so all four formats are pinned together
         public void EveryDecoderRefusesAnImageBiggerThanItsCeiling(string fixture, string dimensions)
         {
             Assert.SkipUnless(TestImages.Available, "Image fixtures are not present in media/.");

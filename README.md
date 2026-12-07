@@ -6,7 +6,7 @@
 
 Windows and forms, menus, dialogs, file pickers, progress bars and graphs, plus images, sprites and animation, drawn in the terminal with real pixels where the terminal supports them.
 
-**Zero dependencies.** PNG, JPEG and GIF decoding included.
+**Zero dependencies.** PNG, JPEG, GIF and WebP decoding included.
 
 ![The demo's basic sprite test: the DVD logo bouncing over a photograph drawn as real sixel pixels, with a live fps readout](docs/demo-sprite-basic.gif)
 
@@ -162,8 +162,9 @@ public override string OnRenderWindow() => _logo;
 | **PNG** | Every colour type, every bit depth 1 to 16, transparency in all three forms, Adam7 interlacing | None |
 | **JPEG** | Baseline, extended sequential, and **progressive**; any sampling factors; restart markers; greyscale | Arithmetic coding, lossless and hierarchical modes, CMYK/YCCK |
 | **GIF** | 87a and 89a, interlacing, transparency, local colour tables, animation (`GifDecoder.DecodeFrames`) | None |
+| **WebP** | Lossy (VP8), lossless (VP8L), alpha, animation (`WebpDecoder.DecodeFrames`); lossy output matches libwebp's to the byte | None |
 
-Unsupported input fails with a message naming the format and the seam, not with garbage pixels. The decoders are checked against [StbImageSharp](https://github.com/StbSharp/StbImageSharp) on real files in the test suite. That is an independent implementation reading the same bytes, and the cheap way to catch a misread spec.
+Unsupported input fails with a message naming the format and the seam, not with garbage pixels. The decoders are checked against [StbImageSharp](https://github.com/StbSharp/StbImageSharp) on real files in the test suite. That is an independent implementation reading the same bytes, and the cheap way to catch a misread spec. StbImageSharp cannot read WebP, so WebP is checked against libwebp itself: every fixture's frames must hash identically to what libwebp decodes.
 
 </details>
 

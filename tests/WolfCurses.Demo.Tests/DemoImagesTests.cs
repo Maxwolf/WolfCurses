@@ -51,7 +51,21 @@ namespace WolfCurses.Demo.Tests
 
             Assert.True(File.Exists(DemoImages.PenguinPath), $"{DemoImages.PenguinPath} is missing");
             Assert.True(File.Exists(DemoImages.AnimatedGifPath), $"{DemoImages.AnimatedGifPath} is missing");
+            Assert.True(File.Exists(DemoImages.AnimatedWebpPath), $"{DemoImages.AnimatedWebpPath} is missing");
             Assert.True(File.Exists(DemoImages.TruncatablePhotoPath), $"{DemoImages.TruncatablePhotoPath} is missing");
+        }
+
+        [Fact]
+        public void TheSlideshowIncludesTheWebPPhotographs()
+        {
+            // The slideshow is the demo's everyday proof that the built-in decoders handle real pictures, so the
+            // WebP decoder belongs in it beside the other three: a lossless photograph and a lossy one with alpha.
+            Assert.SkipUnless(Directory.Exists(DemoImages.Folder), "media was not copied beside the tests");
+
+            var slides = DemoImages.SlideshowImages();
+
+            Assert.Contains(slides, path => Path.GetFileName(path) == "image_005.webp");
+            Assert.Contains(slides, path => Path.GetFileName(path) == "image_006.webp");
         }
 
         [Fact]

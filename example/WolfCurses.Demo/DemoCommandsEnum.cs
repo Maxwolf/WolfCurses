@@ -84,9 +84,10 @@ namespace WolfCurses.Demo
         [Description("Force render type (pixels down to ASCII).")] ForceRenderType = 14,
 
         /// <summary>
-        ///     Plays the animated GIF from the media folder on a loop, at the speed the file asks for.
+        ///     Plays the animated GIF from the media folder on a loop, at the speed the file asks for; F switches to
+        ///     the same animation as a WebP.
         /// </summary>
-        [Description("Show animated GIF (plays on loop).")] ShowAnimatedGif = 15,
+        [Description("Show animated GIF or WebP (plays on loop).")] ShowAnimatedGif = 15,
 
         /// <summary>
         ///     Bounces the DVD logo around a photograph like the screensaver did: one sprite, moving, not animated.

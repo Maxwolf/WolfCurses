@@ -119,7 +119,7 @@ namespace WolfCurses.Tests.Graphics
             // The message is the whole value of failing here rather than deeper, so it is worth asserting it actually
             // helps: say what is wrong, say which formats do work, name the property to assign, and point at the
             // example. A bare "unsupported format" would leave the reader no better off.
-            Assert.Contains("PNG, JPEG or GIF", ex.Message, StringComparison.Ordinal);
+            Assert.Contains("PNG, JPEG, GIF or WebP", ex.Message, StringComparison.Ordinal);
             Assert.Contains("ImageDecoders.Default", ex.Message, StringComparison.Ordinal);
             Assert.Contains("IImageDecoder", ex.Message, StringComparison.Ordinal);
             Assert.Contains("example", ex.Message, StringComparison.OrdinalIgnoreCase);
@@ -136,7 +136,7 @@ namespace WolfCurses.Tests.Graphics
         [Fact]
         public void Decode_SomethingThatIsNotAnImageAtAll_NamesWhatItActuallyIs()
         {
-            // The failure worth designing for is not "a WebP arrived", it is "the .jpg on disk is an error page the
+            // The failure worth designing for is not "a TIFF arrived", it is "the .jpg on disk is an error page the
             // download never noticed". Naming it turns a baffling decode error into an obvious one.
             var html = Encoding.ASCII.GetBytes("<!DOCTYPE html><html><body>404 Not Found</body></html>");
 
@@ -146,13 +146,38 @@ namespace WolfCurses.Tests.Graphics
         }
 
         [Fact]
-        public void Decode_Webp_SaysSoRatherThanGuessing()
+        public void Decode_Webp_IsDecodedRatherThanRefused()
         {
+            // WebP used to be the first format this error named as needing a decoder from elsewhere.
+            using var stream = File.OpenRead(TestImages.WebpFixture("penguin_lossy_alpha.webp"));
+
+            var pixels = new BuiltInImageDecoder().Decode(stream);
+
+            Assert.Equal(200, pixels.Width);
+            Assert.Equal(200, pixels.Height);
+        }
+
+        [Fact]
+        public void Decode_DamagedWebp_IsRefusedByTheWebpDecoderWithItsOwnReason()
+        {
+            // A RIFF/WEBP header is enough to be handed to the WebP decoder, whose message says what is wrong with
+            // the file rather than the dispatcher's "not a format I know".
             var webp = Encoding.ASCII.GetBytes("RIFF____WEBPVP8 ");
 
             var ex = Assert.Throws<InvalidDataException>(() => new BuiltInImageDecoder().Decode(new MemoryStream(webp)));
 
             Assert.Contains("WebP", ex.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain("ImageDecoders.Default", ex.Message, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void Decode_RiffThatIsNotAWebp_SaysWhatItProbablyIs()
+        {
+            var wave = Encoding.ASCII.GetBytes("RIFF____WAVEfmt ");
+
+            var ex = Assert.Throws<InvalidDataException>(() => new BuiltInImageDecoder().Decode(new MemoryStream(wave)));
+
+            Assert.Contains("RIFF file other than a WebP", ex.Message, StringComparison.Ordinal);
         }
 
         [Fact]
