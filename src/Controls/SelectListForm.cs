@@ -18,10 +18,10 @@ namespace WolfCurses.Controls
     ///     its original meanings, a number choosing/toggling by its on-screen label and letter commands paging,
     ///     confirming, selecting all/none, or cancelling.
     ///     <para>
-    ///         The highlight index is global (0..options-1) and the displayed page is derived from it, so walking off
-    ///         the bottom of a page turns the page and PageUp/PageDown jump a page at a time; the typed paging
-    ///         commands move the highlight to the top of the page they reveal so the cursor is always on a row that
-    ///         is actually on screen.
+    ///         The highlight index is global (0..options-1) and the rows on screen are the navigator's paged
+    ///         viewport, so walking off the bottom of a page turns the page and PageUp/PageDown jump a page at a time;
+    ///         the typed paging commands move the highlight to the top of the page they reveal so the cursor is always
+    ///         on a row that is actually on screen.
     ///     </para>
     /// </summary>
     [ParentWindow(typeof (SelectListWindow))]
@@ -34,7 +34,14 @@ namespace WolfCurses.Controls
         ///     The arrow-key highlight. Unlike a window menu it is visible from the first frame — a modal picker's
         ///     whole job is to be pointed at, so it opens with the cursor on the first option.
         /// </summary>
-        private readonly ListNavigator _navigator = new() {PageSize = PageSize};
+        private readonly ListNavigator _navigator = new() {VisibleRows = PageSize, ScrollMode = ScrollModeEnum.Page};
+
+        /// <summary>
+        ///     The page last written to <see cref="SelectListData.PageIndex" />. That property is public and
+        ///     settable, so a value that differs from this one means someone else turned the page, and the viewport
+        ///     follows it.
+        /// </summary>
+        private int _pageShown;
 
         /// <summary>Initializes a new instance of the <see cref="SelectListForm" /> class.</summary>
         /// <param name="window">The parent window.</param>
@@ -52,8 +59,17 @@ namespace WolfCurses.Controls
         private void SyncHighlight(SelectListData data)
         {
             _navigator.Resize(data.Options.Count);
+            if (data.PageIndex != _pageShown)
+                _navigator.ScrollTo(Math.Clamp(data.PageIndex, 0, _navigator.PageCount - 1) * PageSize);
             if (!_navigator.HasSelection && data.Options.Count > 0)
-                _navigator.Select(0);
+                _navigator.Select(_navigator.FirstVisible);
+            PublishPage(data);
+        }
+
+        /// <summary>Writes the viewport's page back to the data object, where callers have always read it.</summary>
+        private void PublishPage(SelectListData data)
+        {
+            data.PageIndex = _pageShown = _navigator.PageNumber - 1;
         }
 
         /// <inheritdoc />
@@ -75,9 +91,8 @@ namespace WolfCurses.Controls
             SyncHighlight(data);
             if (_navigator.HandleKey(key))
             {
-                // The page follows the highlight, so walking off the bottom of a page turns it.
-                if (_navigator.HasSelection)
-                    data.PageIndex = _navigator.Index / PageSize;
+                // The viewport follows the highlight, so walking off the bottom of a page turns it.
+                PublishPage(data);
                 return;
             }
 
@@ -102,12 +117,12 @@ namespace WolfCurses.Controls
                 return Environment.NewLine + "Opening list...";
             }
 
-            var total = data.Options.Count;
-            var totalPages = TotalPages(total);
-            var page = ClampPage(data.PageIndex, totalPages);
-            var start = page * PageSize;
-
             SyncHighlight(data);
+
+            var total = data.Options.Count;
+            var totalPages = _navigator.PageCount;
+            var page = _navigator.PageNumber - 1;
+            var start = _navigator.FirstVisible;
 
             var body = new StringBuilder();
             if (total == 0)
@@ -116,9 +131,9 @@ namespace WolfCurses.Controls
             }
             else
             {
-                for (var i = 0; i < PageSize && start + i < total; i++)
+                for (var index = start; index < _navigator.VisibleEnd; index++)
                 {
-                    var index = start + i;
+                    var i = index - start;
                     var checkbox = data.MultiSelect ? data.IsSelected(index) ? "[x] " : "[ ] " : string.Empty;
                     var row = $"{i + 1,2}. {checkbox}{data.Options[index]}";
                     body.AppendLine(ListNavigator.DecorateRow(row,
@@ -169,10 +184,10 @@ namespace WolfCurses.Controls
             switch (input.ToUpperInvariant())
             {
                 case "N":
-                    TurnToPage(data, data.PageIndex + 1);
+                    TurnPage(data, true);
                     break;
                 case "P":
-                    TurnToPage(data, data.PageIndex - 1);
+                    TurnPage(data, false);
                     break;
                 case "S":
                     if (data.MultiSelect)
@@ -195,15 +210,13 @@ namespace WolfCurses.Controls
         /// <summary>Acts on the visible option the user referenced by its on-screen number.</summary>
         private void SelectByNumber(SelectListData data, int number)
         {
-            // Only the numbers actually drawn on the current page (1..PageSize) are valid, so a number like 11 on a
-            // full page can never resolve to a hidden option on the next page.
-            if (number < 1 || number > PageSize)
+            // Only the numbers actually drawn on the current page are valid, so a number like 11 on a full page can
+            // never resolve to a hidden option on the next page.
+            SyncHighlight(data);
+            if (number < 1 || number > _navigator.VisibleEnd - _navigator.FirstVisible)
                 return;
 
-            var page = ClampPage(data.PageIndex, TotalPages(data.Options.Count));
-            var index = page * PageSize + (number - 1);
-            if (index < 0 || index >= data.Options.Count)
-                return;
+            var index = _navigator.FirstVisible + (number - 1);
 
             if (data.MultiSelect)
             {
@@ -219,14 +232,20 @@ namespace WolfCurses.Controls
         }
 
         /// <summary>
-        ///     Turns to the given page (clamped) and parks the highlight on its first row. The typed paging commands
-        ///     reveal a different page than the highlight was on, and a highlight pointing at an off-screen row would
-        ///     let ENTER choose something the user cannot see.
+        ///     Turns to the next or previous page (staying put at either end) and parks the highlight on its first
+        ///     row. The typed paging commands reveal a different page than the highlight was on, and a highlight
+        ///     pointing at an off-screen row would let ENTER choose something the user cannot see.
         /// </summary>
-        private void TurnToPage(SelectListData data, int page)
+        private void TurnPage(SelectListData data, bool forward)
         {
-            data.PageIndex = ClampPage(page, TotalPages(data.Options.Count));
-            _navigator.Select(data.PageIndex * PageSize);
+            SyncHighlight(data);
+            if (!forward)
+                _navigator.ScrollTo(_navigator.FirstVisible - PageSize);
+            else if (_navigator.VisibleEnd < data.Options.Count)
+                _navigator.ScrollTo(_navigator.FirstVisible + PageSize);
+
+            _navigator.Select(_navigator.FirstVisible);
+            PublishPage(data);
         }
 
         /// <summary>Reports the chosen indices to the caller and closes the dialog.</summary>
@@ -254,18 +273,5 @@ namespace WolfCurses.Controls
                 : $"ENTER chooses the highlighted (or type a number){paging},  {cancel}:";
         }
 
-        private static int TotalPages(int count)
-        {
-            return Math.Max(1, (count + PageSize - 1) / PageSize);
-        }
-
-        private static int ClampPage(int page, int totalPages)
-        {
-            if (page < 0)
-                return 0;
-            if (page >= totalPages)
-                return totalPages - 1;
-            return page;
-        }
     }
 }

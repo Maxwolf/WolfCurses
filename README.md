@@ -313,6 +313,8 @@ Hooks for apps that do more than a menu and some dialogs:
 - **`DefaultForm`** (protected, on the window) is a form the window shows whenever no other form is open. It's attached at creation and after every `ClearForm`, which makes "replace the built-in menu with my own screen" a supported pattern. **`OnFormChanged(previous, current)`** fires once per real change of form. The older `OnFormChange()` still fires where it always did, including the moment inside `SetForm` when no form is attached. **`RenderMenu()`** can be overridden to draw the menu body differently.
 - **`SimulationApp.ShowDebugStatus = false`** drops the `[ | ] - Window(1): MainWindow(MainForm) - ` status from the top of each frame, so the frame starts with your `OnPreRender` text. `KeepTickSpinner = true` keeps just the spinner, which shows a frame that isn't changing is still running.
 - **`SceneGraph.FormArea`** is the rows and columns a form can fill without anything scrolling: the console size, less the status and `OnPreRender` lines, the prompt line and the blank row above it, and the bottom row the presenter never draws on. Read it from `OnRenderForm`.
+- **`ListNavigator.VisibleRows`** gives the navigator a viewport. Set it to the rows you can show (every render is fine) and draw `FirstVisible` up to `VisibleEnd`; the navigator keeps the highlight on screen, so you stop working out `Index / PageSize` yourself. `ScrollMode` picks `Line` (the default: one row per step past an edge, so holding Down moves the list instead of replacing it) or `Page` (flip a page, as `SelectList` and `FileDialog` do). Changing `VisibleRows` never rounds `FirstVisible` to a page boundary, so a header line appearing doesn't move the rows you're looking at. `PageNumber` and `PageCount` give a "page x/y" caption; `ScrollTo` pages from a typed command or a mouse wheel. With `VisibleRows` left at 0 nothing changes.
+- **The presenter repaints when the screen goes idle.** To heal the screen from things its row diff can't see, the built-in presenter repaints everything from scratch once nothing has changed for `ConsolePresenter.HealAfterIdle` (1 second), and at most once every `HealAtMostEvery` (5 seconds) on a screen that never stops changing. It used to do that every 10th changed frame, which made fast scrolling stutter and resent any picture on screen. A host that presents frames itself calls `presenter.OnIdle()` on ticks with no new frame, or presents every tick.
 
 The package also ships `WolfCurses.xml`, so these comments show up in IntelliSense.
 
@@ -334,6 +336,15 @@ All of these arrive together in the first package published after 2026.11.17.3. 
 | XML documentation in the package | always on | reading the source on GitHub |
 
 Two of these change what an existing app does without opting in. Dialogs used to throw when another was open; they now wait. A dialog of a different kind asked for while one is showing used to open on top of it; it now waits too, so dialogs appear in the order they were asked for. Also, a menu that reflows into columns because it's too tall now packs its columns together instead of spreading them across the console.
+
+### Changes since 2026.12.7.5
+
+| Change | Default | Replaces |
+| --- | --- | --- |
+| `ListNavigator.VisibleRows`, `FirstVisible`, `VisibleEnd`, `ScrollMode`, `ScrollTo`, `PageNumber`, `PageCount` | `VisibleRows = 0`, no viewport (old behaviour) | `page = Index / PageSize` in every list |
+| `ConsolePresenter.HealAfterIdle`, `HealAtMostEvery`, `OnIdle()` | 1 s and 5 s | a full repaint every 10th changed frame |
+
+The second one changes what an existing app does without opting in, and needs no code: full repaints now wait for the screen to go idle. A host that owns its `ConsolePresenter` and presents only changed frames gets the 5 second repaint unless it also calls `OnIdle()`. `SelectList` and `FileDialog` now page through the viewport; they look and behave as before.
 
 ## Editable documents
 

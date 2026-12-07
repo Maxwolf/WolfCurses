@@ -2,6 +2,7 @@
 // Timestamp 07/15/2026
 
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using WolfCurses.Graphics;
@@ -35,6 +36,19 @@ namespace WolfCurses
     ///         presenter falls back to a plain-text, cursor-positioned overwrite that still avoids the blank-then-write
     ///         flash. Not thread-safe; call it from the same thread that pumps <see cref="SimulationApp.OnTick" />.
     ///     </para>
+    ///     <para>
+    ///         <b>Self-healing.</b> Diffing trusts that the screen still shows the last frame. Something the size check
+    ///         cannot see (a resize and restore between two frames, another process writing to the console) breaks
+    ///         that trust, so now and then the presenter repaints every row from scratch. It does that once the
+    ///         screen has been idle for <see cref="HealAfterIdle" />, not in the middle of a burst of changes: a full
+    ///         repaint while the user holds Down in a long list makes scrolling stutter, resends any sixel or kitty
+    ///         picture on screen, and flickers on a terminal that ignores synchronized output. A screen that never
+    ///         goes idle (an animation) still gets one forced repaint every <see cref="HealAtMostEvery" />. The
+    ///         idle repaint needs to hear about idle time: <see cref="Core.SceneGraph" /> tells its own presenter on
+    ///         every tick that did not change the frame, and a host that owns a presenter calls
+    ///         <see cref="OnIdle" /> from its loop, or simply calls <see cref="Present" /> on every tick, since
+    ///         presenting an unchanged frame counts as idle.
+    ///     </para>
     /// </summary>
     public sealed class ConsolePresenter
     {
@@ -65,14 +79,6 @@ namespace WolfCurses
         /// <summary>Erase from the cursor (inclusive) to the end of the screen.</summary>
         private static readonly string _eraseBelow = _csi + "J";
 
-        /// <summary>
-        ///     A full redraw is forced after this many diffed frames so the screen self-heals from anything the size
-        ///     sampling cannot see — e.g. a maximize-and-restore that garbles the buffer but lands on the same
-        ///     dimensions, or another process writing to the console. Full redraws still overwrite in place (nothing
-        ///     is blanked first), so the refresh itself cannot flicker.
-        /// </summary>
-        private const int FullRedrawInterval = 10;
-
         /// <summary>Whether escape sequences can be used, decided once at construction.</summary>
         private readonly bool _useAnsi;
 
@@ -85,8 +91,18 @@ namespace WolfCurses
         /// <summary>Console height in rows when <see cref="_shownLines" /> was drawn; a change forces a full redraw.</summary>
         private int _shownHeight;
 
-        /// <summary>Diffed frames drawn since the last full redraw; see <see cref="FullRedrawInterval" />.</summary>
-        private int _framesSinceFullRedraw;
+        /// <summary>The whole text of the last frame handed to <see cref="Present" />, which an idle repaint draws again.</summary>
+        private string _frame;
+
+        /// <summary>When the last frame that changed anything on screen was drawn, by <see cref="Clock" />.</summary>
+        private TimeSpan _lastChangeAt;
+
+        /// <summary>
+        ///     When the first changed frame after the last full redraw was drawn, or null while the screen is known
+        ///     good (nothing has been diffed onto it since it was last painted from scratch). Null is what stops the
+        ///     idle repaint from happening more than once per burst of changes.
+        /// </summary>
+        private TimeSpan? _dirtySince;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="ConsolePresenter" /> class.
@@ -102,6 +118,35 @@ namespace WolfCurses
         }
 
         /// <summary>
+        ///     How long the screen must go without a change before it is repainted from scratch, once, to heal
+        ///     anything the row diff could not know about. One second by default. <see cref="TimeSpan.Zero" />,
+        ///     <see cref="System.Threading.Timeout.InfiniteTimeSpan" /> or any negative value turns the idle repaint
+        ///     off.
+        /// </summary>
+        public TimeSpan HealAfterIdle { get; set; } = TimeSpan.FromSeconds(1);
+
+        /// <summary>
+        ///     The longest the screen goes being diffed without a full repaint while it never sits idle (an
+        ///     animation, a spinner, a key held down for a long time): measured from the first change after the last
+        ///     full repaint, so a burst of changes shorter than this never gets one. Five seconds by default.
+        ///     <see cref="TimeSpan.Zero" />, <see cref="System.Threading.Timeout.InfiniteTimeSpan" /> or any negative
+        ///     value turns it off.
+        /// </summary>
+        public TimeSpan HealAtMostEvery { get; set; } = TimeSpan.FromSeconds(5);
+
+        /// <summary>
+        ///     The time source the heal timers read. Test seam: a monotonic clock by default (the
+        ///     <see cref="Stopwatch" /> timestamp, so a change to the wall clock cannot trigger or postpone a heal).
+        /// </summary>
+        internal Func<TimeSpan> Clock { get; set; } = () => Stopwatch.GetElapsedTime(0);
+
+        /// <summary>
+        ///     Where escape-sequence updates are written. Test seam: null (always, outside tests) means
+        ///     <see cref="Console.Out" />, read at write time so a host that redirects the console is followed.
+        /// </summary>
+        internal TextWriter Output { get; set; }
+
+        /// <summary>
         ///     Draws the given text user interface content, replacing whatever this presenter drew before. Only rows
         ///     that changed since the previous call are written; the first call (and any call after the console was
         ///     resized or <see cref="Reset" />) redraws everything and erases the rest of the screen.
@@ -109,30 +154,84 @@ namespace WolfCurses
         /// <param name="tuiContent">The complete frame, rows separated by newlines (both LF and CRLF are understood).</param>
         public void Present(string tuiContent)
         {
+            var now = Clock();
+            var content = tuiContent ?? string.Empty;
             var width = AnsiConsole.SafeWindowWidth();
             var height = AnsiConsole.SafeWindowHeight();
 
             // The bottom row is left alone so nothing is ever printed into the cell that makes terminals scroll.
             var visibleRows = Math.Max(1, height - 1);
-            var lines = SplitLines(tuiContent ?? string.Empty, visibleRows);
+            var lines = SplitLines(content, visibleRows);
 
             // Diff against the previous frame only while the console still has the size that frame was drawn for;
-            // otherwise the screen no longer matches what we remember and everything must be redrawn. Every
-            // FullRedrawInterval frames the diff is skipped on purpose so the screen heals from console transients
-            // (e.g. a resize-and-restore between frames) that the size comparison cannot detect.
-            var shownLines = _framesSinceFullRedraw < FullRedrawInterval &&
-                             _shownLines != null && _shownLines.Length == visibleRows &&
-                             _shownWidth == width && _shownHeight == height
-                ? _shownLines
-                : null;
-            _framesSinceFullRedraw = shownLines == null ? 0 : _framesSinceFullRedraw + 1;
+            // otherwise the screen no longer matches what we remember and everything must be redrawn at once.
+            var sizeHeld = _shownLines != null && _shownLines.Length == visibleRows &&
+                           _shownWidth == width && _shownHeight == height;
 
+            // Nothing to draw is the same thing to the heal timers as a tick that did not call at all.
+            if (sizeHeld && SameRows(lines, _shownLines))
+            {
+                _frame = content;
+                IdleAt(now);
+                return;
+            }
+
+            // A screen that has been changing for HealAtMostEvery without a pause gets its repaint now, since the
+            // idle one will not come.
+            var healDue = sizeHeld && _dirtySince.HasValue && IsOn(HealAtMostEvery) &&
+                          now - _dirtySince.Value >= HealAtMostEvery;
+
+            Draw(content, lines, sizeHeld && !healDue ? _shownLines : null, width, height, now);
+            _lastChangeAt = now;
+        }
+
+        /// <summary>
+        ///     Tells the presenter a tick went by without a new frame. Once nothing has changed for
+        ///     <see cref="HealAfterIdle" /> since a frame was diffed onto the screen, the last frame is repainted from
+        ///     scratch, once. Cheap to call on every tick: it reads a clock and returns until a repaint is due.
+        ///     <see cref="Core.SceneGraph" /> calls it for the presenter it owns; a host presenting frames itself
+        ///     calls it from its loop (or presents every tick, which comes to the same thing).
+        /// </summary>
+        public void OnIdle()
+        {
+            IdleAt(Clock());
+        }
+
+        /// <summary>
+        ///     Forgets what is on screen so the next <see cref="Present" /> redraws every row. Call this if something
+        ///     else wrote to the console behind the presenter's back.
+        /// </summary>
+        public void Reset()
+        {
+            _shownLines = null;
+        }
+
+        /// <summary>The idle repaint, at a given time: see <see cref="OnIdle" />.</summary>
+        private void IdleAt(TimeSpan now)
+        {
+            // Nothing drawn yet (or the last draw failed, which already forces the next frame to redraw fully),
+            // nothing diffed since the last full repaint, or not idle long enough.
+            if (_shownLines == null || !_dirtySince.HasValue || !IsOn(HealAfterIdle) ||
+                now - _lastChangeAt < HealAfterIdle)
+                return;
+
+            var width = AnsiConsole.SafeWindowWidth();
+            var height = AnsiConsole.SafeWindowHeight();
+            Draw(_frame, SplitLines(_frame, Math.Max(1, height - 1)), null, width, height, now);
+        }
+
+        /// <summary>
+        ///     Writes a frame, diffed against <paramref name="shownLines" /> or from scratch when that is null, and
+        ///     records what is now on screen and where the heal timers stand.
+        /// </summary>
+        private void Draw(string content, string[] lines, string[] shownLines, int width, int height, TimeSpan now)
+        {
             var drawn = true;
             if (_useAnsi)
             {
                 var update = BuildAnsiUpdate(lines, shownLines, width, height);
                 if (update.Length > 0)
-                    Console.Out.Write(update);
+                    (Output ?? Console.Out).Write(update);
             }
             else
             {
@@ -144,15 +243,29 @@ namespace WolfCurses
             _shownLines = drawn ? lines : null;
             _shownWidth = width;
             _shownHeight = height;
+            _frame = content;
+
+            // A full repaint leaves the screen known good; the first diff after one starts the busy clock.
+            if (shownLines == null)
+                _dirtySince = null;
+            else
+                _dirtySince ??= now;
         }
 
-        /// <summary>
-        ///     Forgets what is on screen so the next <see cref="Present" /> redraws every row. Call this if something
-        ///     else wrote to the console behind the presenter's back.
-        /// </summary>
-        public void Reset()
+        /// <summary>Whether a heal interval is switched on: zero and negative values (InfiniteTimeSpan is one) are off.</summary>
+        private static bool IsOn(TimeSpan interval)
         {
-            _shownLines = null;
+            return interval > TimeSpan.Zero;
+        }
+
+        /// <summary>Row-by-row ordinal equality of two frames of the same length.</summary>
+        private static bool SameRows(string[] lines, string[] shownLines)
+        {
+            for (var row = 0; row < lines.Length; row++)
+                if (!string.Equals(lines[row], shownLines[row], StringComparison.Ordinal))
+                    return false;
+
+            return true;
         }
 
         /// <summary>

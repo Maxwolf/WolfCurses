@@ -94,6 +94,16 @@ namespace WolfCurses.Core
         internal Action<string> AutoPresentSink { get; set; }
 
         /// <summary>
+        ///     The built-in presenter, or null before the first drawable frame. Test seam, so a test can install a
+        ///     presenter with a fake clock and output and watch the idle hook reach it.
+        /// </summary>
+        internal ConsolePresenter AutoPresenter
+        {
+            get => _autoPresenter;
+            set => _autoPresenter = value;
+        }
+
+        /// <summary>
         ///     Whether the built-in <see cref="ConsolePresenter" /> draws changed frames to the console. True by
         ///     default — what lets a console host draw itself with no presentation code. Set false to run with a
         ///     console attached but nothing drawn to it: a bot or driver that reads <see cref="ScreenBuffer" /> (or
@@ -134,7 +144,13 @@ namespace WolfCurses.Core
             // case-sensitive: a screen differing only by letter case still needs a redraw.
             var tuiContent = OnRender();
             if (ScreenBuffer.Equals(tuiContent, StringComparison.Ordinal))
+            {
+                // An unchanged tick is idle time, which is when the built-in presenter repaints from scratch to heal
+                // the screen (see ConsolePresenter.HealAfterIdle); a subscriber owns presentation and its own timing.
+                if (ScreenBufferDirtyEvent == null && AutoPresent)
+                    _autoPresenter?.OnIdle();
                 return;
+            }
 
             // Update the screen buffer with altered data.
             ScreenBuffer = tuiContent;

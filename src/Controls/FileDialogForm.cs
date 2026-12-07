@@ -17,10 +17,10 @@ namespace WolfCurses.Controls
     ///     opens an entry by its on-screen label, and letter commands move up, list drives, page, select the current
     ///     folder, or cancel.
     ///     <para>
-    ///         The highlight index is global over the whole entry list and the displayed page is derived from it, so
-    ///         walking off the bottom of a page turns the page. Whenever the directory changes — by any style — the
-    ///         cursor resets to the first entry of the new listing, because a highlight carried across a directory
-    ///         change would point at whatever coincidentally occupies its old position.
+    ///         The highlight index is global over the whole entry list and the rows on screen are the navigator's
+    ///         paged viewport, so walking off the bottom of a page turns the page. Whenever the directory changes, by
+    ///         any style, the cursor resets to the first entry of the new listing, because a highlight carried across
+    ///         a directory change would point at whatever coincidentally occupies its old position.
     ///     </para>
     /// </summary>
     [ParentWindow(typeof (FileDialogWindow))]
@@ -32,7 +32,14 @@ namespace WolfCurses.Controls
         /// <summary>
         ///     The arrow-key highlight over the entries, visible from the first frame like every modal control's.
         /// </summary>
-        private readonly ListNavigator _navigator = new() {PageSize = PageSize};
+        private readonly ListNavigator _navigator = new() {VisibleRows = PageSize, ScrollMode = ScrollModeEnum.Page};
+
+        /// <summary>
+        ///     The page last written to <see cref="FileDialogData.PageIndex" />. The data object resets that page
+        ///     itself when the listing changes, and it is public, so a value that differs from this one means
+        ///     someone else turned the page, and the viewport follows it.
+        /// </summary>
+        private int _pageShown;
 
         /// <summary>Initializes a new instance of the <see cref="FileDialogForm" /> class.</summary>
         /// <param name="window">The parent window.</param>
@@ -47,8 +54,17 @@ namespace WolfCurses.Controls
         private void SyncHighlight(FileDialogData data)
         {
             _navigator.Resize(data.Entries.Count);
+            if (data.PageIndex != _pageShown)
+                _navigator.ScrollTo(Math.Clamp(data.PageIndex, 0, _navigator.PageCount - 1) * PageSize);
             if (!_navigator.HasSelection && data.Entries.Count > 0)
-                _navigator.Select(0);
+                _navigator.Select(_navigator.FirstVisible);
+            PublishPage(data);
+        }
+
+        /// <summary>Writes the viewport's page back to the data object, where callers have always read it.</summary>
+        private void PublishPage(FileDialogData data)
+        {
+            data.PageIndex = _pageShown = _navigator.PageNumber - 1;
         }
 
         /// <summary>
@@ -60,6 +76,7 @@ namespace WolfCurses.Controls
             _navigator.Resize(data.Entries.Count);
             if (data.Entries.Count > 0)
                 _navigator.Select(0);
+            PublishPage(data);
         }
 
         /// <inheritdoc />
@@ -78,11 +95,9 @@ namespace WolfCurses.Controls
             }
 
             SyncHighlight(data);
-            if (_navigator.HandleKey(key) && _navigator.HasSelection)
-            {
-                // The page follows the highlight, so walking off the bottom of a page turns it.
-                data.PageIndex = _navigator.Index / PageSize;
-            }
+            // The viewport follows the highlight, so walking off the bottom of a page turns it.
+            if (_navigator.HandleKey(key))
+                PublishPage(data);
         }
 
         /// <inheritdoc />
@@ -116,18 +131,18 @@ namespace WolfCurses.Controls
 
             sb.AppendLine();
 
-            var totalPages = TotalPages(data);
-            var page = ClampPage(data.PageIndex, totalPages);
-            var start = page * PageSize;
+            var totalPages = _navigator.PageCount;
+            var page = _navigator.PageNumber - 1;
+            var start = _navigator.FirstVisible;
             if (data.Entries.Count == 0)
             {
                 sb.AppendLine("  (nothing to show here)");
             }
             else
             {
-                for (var i = 0; i < PageSize && start + i < data.Entries.Count; i++)
+                for (var index = start; index < _navigator.VisibleEnd; index++)
                 {
-                    var index = start + i;
+                    var i = index - start;
                     var row = $"{i + 1,2}. {Describe(data.Entries[index])}";
                     sb.AppendLine(ListNavigator.DecorateRow(row,
                         _navigator.HasSelection && _navigator.Index == index));
@@ -185,10 +200,10 @@ namespace WolfCurses.Controls
                     ResetHighlight(data);
                     break;
                 case "N":
-                    TurnToPage(data, data.PageIndex + 1);
+                    TurnPage(data, true);
                     break;
                 case "P":
-                    TurnToPage(data, data.PageIndex - 1);
+                    TurnPage(data, false);
                     break;
                 case "S":
                     if (data.Mode == FileDialogModeEnum.SelectFolder && data.CurrentDirectory != null)
@@ -203,13 +218,13 @@ namespace WolfCurses.Controls
         /// <summary>Acts on the visible entry the user selected by its on-screen number.</summary>
         private void SelectByNumber(FileDialogData data, int number)
         {
-            // Only the numbers actually drawn on the current page (1..PageSize) are valid; without this a number like
-            // 13 on a full page would resolve to a hidden entry on the next page and silently pick the wrong item.
-            if (number < 1 || number > PageSize)
+            // Only the numbers actually drawn on the current page are valid; without this a number like 13 on a full
+            // page would resolve to a hidden entry on the next page and silently pick the wrong item.
+            SyncHighlight(data);
+            if (number < 1 || number > _navigator.VisibleEnd - _navigator.FirstVisible)
                 return;
 
-            var page = ClampPage(data.PageIndex, TotalPages(data));
-            OpenEntry(data, page * PageSize + (number - 1));
+            OpenEntry(data, _navigator.FirstVisible + (number - 1));
         }
 
         /// <summary>
@@ -244,13 +259,19 @@ namespace WolfCurses.Controls
         }
 
         /// <summary>
-        ///     Turns to the given page (clamped) and parks the highlight on its first row, so the cursor is always on
-        ///     a row that is actually on screen.
+        ///     Turns to the next or previous page (staying put at either end) and parks the highlight on its first
+        ///     row, so the cursor is always on a row that is actually on screen.
         /// </summary>
-        private void TurnToPage(FileDialogData data, int page)
+        private void TurnPage(FileDialogData data, bool forward)
         {
-            data.PageIndex = ClampPage(page, TotalPages(data));
-            _navigator.Select(data.PageIndex * PageSize);
+            SyncHighlight(data);
+            if (!forward)
+                _navigator.ScrollTo(_navigator.FirstVisible - PageSize);
+            else if (_navigator.VisibleEnd < data.Entries.Count)
+                _navigator.ScrollTo(_navigator.FirstVisible + PageSize);
+
+            _navigator.Select(_navigator.FirstVisible);
+            PublishPage(data);
         }
 
         /// <summary>Reports the chosen path to the caller and closes the dialog.</summary>
@@ -267,20 +288,6 @@ namespace WolfCurses.Controls
             var callback = data.OnCancelled;
             ParentWindow.RemoveWindowNextTick();
             callback?.Invoke();
-        }
-
-        private static int TotalPages(FileDialogData data)
-        {
-            return Math.Max(1, (data.Entries.Count + PageSize - 1) / PageSize);
-        }
-
-        private static int ClampPage(int page, int totalPages)
-        {
-            if (page < 0)
-                return 0;
-            if (page >= totalPages)
-                return totalPages - 1;
-            return page;
         }
 
         private static string FilterText(FileDialogData data)

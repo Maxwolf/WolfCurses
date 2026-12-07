@@ -155,6 +155,41 @@ namespace WolfCurses.Tests.Controls
         }
 
         [Fact]
+        public void EndShowsTheShortLastPage_AndTypedNumbersCountFromItsTopRow()
+        {
+            // The paged look survives the move onto the navigator's viewport: End lands on page 3 of 3 holding items
+            // 21 to 25 numbered 1 to 5 (not a "last full screen" of 16 to 25), and a number past the short page's
+            // last row picks nothing.
+            var app = new ControlsHostApp();
+            var many = Enumerable.Range(1, 25).Select(n => $"Item {n}").ToArray();
+            var chosen = -1;
+            SelectList.Choose(app, "Pick", many, index => chosen = index);
+            app.OnTick(false);
+
+            PressKey(app, ConsoleKey.End);
+
+            var rendered = Rendered(app);
+            Assert.Contains("Page 3/3", rendered);
+            Assert.Contains("   1. Item 21", rendered);
+            Assert.Contains(">  5. Item 25", rendered);
+            Assert.DoesNotContain("Item 20", rendered);
+
+            foreach (var c in "6")
+                app.InputManager.AddCharToInputBuffer(c);
+            app.InputManager.SendInputBufferAsCommand();
+            app.OnTick(false);
+            Assert.Equal(-1, chosen);
+
+            foreach (var c in "2")
+                app.InputManager.AddCharToInputBuffer(c);
+            app.InputManager.SendInputBufferAsCommand();
+            app.OnTick(false);
+            Assert.Equal(21, chosen);
+
+            app.Destroy();
+        }
+
+        [Fact]
         public void TogglingByTypedNumberMovesTheSharedCursorThere()
         {
             var app = new ControlsHostApp();
